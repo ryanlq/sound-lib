@@ -75,23 +75,27 @@
   .light-border {
     position: absolute;
     z-index: -1;
-    inset: -150%;
-    background: conic-gradient(
-      from 0deg,
-      transparent 0deg,
-      transparent 235deg,
-      #6255ed 260deg,
-      #51c9e7 280deg,
-      #bc78ef 300deg,
-      transparent 325deg,
-      transparent 360deg
-    );
-    animation: border-flow 7s linear infinite;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 50%;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(98,85,237,.0) 18%,
+      #6255ed 42%,
+      #51c9e7 55%,
+      #bc78ef 68%,
+      transparent 88%);
+    animation: border-sweep 2.8s ease-in-out infinite;
     opacity: 0;
     transition: opacity 1s;
   }
   .audio-card.playing .light-border { opacity: 1; }
-  @keyframes border-flow { to { transform: rotate(360deg); } }
+  /* 光带从左到右扫过边缘，55% 后停留在右侧外等待下一轮 */
+  @keyframes border-sweep {
+    0% { transform: translateX(-100%); }
+    55%, 100% { transform: translateX(300%); }
+  }
   .audio-card::before {
     content: "";
     position: absolute;
@@ -103,26 +107,27 @@
   .light-inner {
     position: absolute;
     z-index: -1;
-    width: 150%;
-    height: 180%;
-    top: -40%;
-    left: -30%;
-    background:
-      radial-gradient(ellipse at 25% 50%, rgba(105,79,235,.45), transparent 45%),
-      radial-gradient(ellipse at 75% 45%, rgba(38,157,201,.32), transparent 42%),
-      radial-gradient(ellipse at 55% 85%, rgba(176,84,193,.22), transparent 40%);
-    filter: blur(30px);
-    opacity: .75;
-    animation: inner-flow 12s ease-in-out infinite alternate;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 60%;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(105,79,235,.28) 35%,
+      rgba(81,201,231,.20) 58%,
+      transparent 88%);
+    filter: blur(18px);
+    opacity: .5;
+    animation: inner-sweep 2.8s ease-in-out infinite;
     transition: opacity 1s;
   }
-  .audio-card.playing .light-inner { opacity: .9; }
+  .audio-card.playing .light-inner { opacity: .85; }
   .audio-card:not(.playing) .light-border { animation-play-state: paused; opacity: .08; }
-  .audio-card:not(.playing) .light-inner { animation-play-state: paused; opacity: .18; }
-  @keyframes inner-flow {
-    0% { transform: translateX(-12%) translateY(2%) scale(.9); }
-    50% { transform: translateX(5%) translateY(-5%) scale(1.05); }
-    100% { transform: translateX(15%) translateY(3%) scale(.95); }
+  .audio-card:not(.playing) .light-inner { animation-play-state: paused; opacity: .14; }
+  /* 同步横向扫过：光晕始终跟在边框光带后侧 */
+  @keyframes inner-sweep {
+    0% { transform: translateX(-60%); }
+    55%, 100% { transform: translateX(220%); }
   }
   .audio-content {
     position: relative;
@@ -137,7 +142,6 @@
   }
   .audio-meta, .audio-controls { display: flex; align-items: center; justify-content: space-between; }
   .audio-meta, .audio-controls > span { font-size: 11px; color: #aaaac0; }
-  .playing-label { color: #b9aaff; font-size: 10px; letter-spacing: 1.5px; }
   .audio-title { font-size: 14px; font-weight: 600; margin-top: 1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .audio-subtitle { margin-top: 2px; font-size: 10px; color: #aaaac0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .audio-controls button {
@@ -147,8 +151,8 @@
     display:flex; align-items:center; justify-content:center;
   }
   .audio-controls button.playing { background: linear-gradient(135deg,#6255ed,#51c9e7); border-color:transparent; }
-  .audio-progress { height: 3px; flex: 1; margin: 0 12px; border-radius: 5px; background: #ffffff25; overflow: hidden; cursor:pointer; position:relative; }
-  .audio-progress div { height: 100%; background: linear-gradient(90deg, #8d7bff, #70d5ef); transition: width .1s linear; }
+  /* 进度只保留在底部播放条，卡片不重复显示 */
+  .audio-duration { margin-left: auto; font-size: 11px; color: #aaaac0; font-variant-numeric: tabular-nums; }
   /* wave inside card */
   .card-wave { height: 30px; margin: 2px 0; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.04); cursor:pointer; position:relative; flex-shrink:0; }
   .audio-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
@@ -156,6 +160,8 @@
   .status-pending{color:#ffd60a;font-size:10px;letter-spacing:1px}
   .dl-icon{flex:0 0 auto;width:auto;padding:5px 8px}
   .card-wave svg { width:100%; height:100%; display:block; }
+  .audio-card .card-wave svg { opacity: .55; transition: opacity .25s; }
+  .audio-card.playing .card-wave svg { opacity: 1; }
   .badges { display:flex; gap:4px; }
   .badge{font-size:9px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.5);color:#fff;font-weight:600;}
   .badge.abc{background:rgba(255,214,10,.25);color:var(--gold)}
@@ -187,7 +193,7 @@
   .lbtn:hover{border-color:var(--accent)}
   .lbtn:disabled{opacity:.3;cursor:not-allowed}
 
-  .audio-card:focus-visible,.lrow:focus-visible,.card-wave:focus-visible,.audio-progress:focus-visible,.player-wave:focus-visible,.playbtn:focus-visible,.pbtn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .audio-card:focus-visible,.lrow:focus-visible,.card-wave:focus-visible,.player-wave:focus-visible,.playbtn:focus-visible,.pbtn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
   .empty{grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:12px}
   .empty button{padding:8px 18px;border-radius:999px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:13px;cursor:pointer}
 
@@ -586,18 +592,11 @@ function updatePlayingState(){
   document.querySelectorAll('.audio-card').forEach(c=>{
     const isCur=c.dataset.id===currentId;
     c.classList.toggle('playing', isCur && active);
-    let label=c.querySelector('.playing-label');
-    const track=DATA.find(x=>x.id===c.dataset.id);
-    const showLabel = (isCur && active);
-    if(showLabel && !label){
-      label=document.createElement('div');
-      label.className='playing-label';
-      label.textContent='● NOW PLAYING';
-      const titleEl=c.querySelector('.audio-title');
-      if(titleEl) titleEl.parentElement.insertBefore(label, titleEl);
-    } else if(label){
-      if(showLabel) label.textContent='● NOW PLAYING';
-      else label.remove();
+    // 卡片波形只做播放状态的视觉区分，不显示进度
+    const wave=c.querySelector('.card-wave');
+    if(wave){
+      const track=DATA.find(x=>x.id===c.dataset.id);
+      wave.setAttribute('aria-label', ((isCur && active) ? '暂停 ' : '播放 ') + (track ? track.title : ''));
     }
   });
   document.querySelectorAll('.lrow').forEach(r=>r.classList.toggle('playing', r.dataset.id===currentId && active));
@@ -640,16 +639,10 @@ function startProgressLoop(){
     const d=DATA.find(x=>x.id===currentId);
     if(d && !audioEl.paused) drawPlayerWave(d,progress);
     if(hasDur){
-      const card=document.querySelector('.audio-card[data-id="'+currentId+'"]');
-      if(card){
-        const bar=card.querySelector('.audio-progress div');
-        if(bar) bar.style.width=(progress*100)+'%';
-        const span=card.querySelector('.audio-controls > span:last-child');
-        if(span) span.textContent=fmtTime(audioEl.currentTime);
-        document.getElementById('pTime').textContent=fmtTime(audioEl.currentTime)+' / '+fmtTime(dur);
-        const pw=document.getElementById('pWave');
-        if(pw){ pw.setAttribute('aria-valuenow', String(Math.round(progress*100))); pw.setAttribute('aria-valuetext', fmtTime(audioEl.currentTime)+' / '+fmtTime(dur)); }
-      }
+      // 进度与时间只更新底部播放条，卡片不重复渲染
+      document.getElementById('pTime').textContent=fmtTime(audioEl.currentTime)+' / '+fmtTime(dur);
+      const pw=document.getElementById('pWave');
+      if(pw){ pw.setAttribute('aria-valuenow', String(Math.round(progress*100))); pw.setAttribute('aria-valuetext', fmtTime(audioEl.currentTime)+' / '+fmtTime(dur)); }
     }
   }
   rafId=requestAnimationFrame(loop);
@@ -717,15 +710,6 @@ function seekByDelta(deltaSec){
   audioEl.currentTime=Math.max(0, Math.min(dur, audioEl.currentTime+deltaSec));
 }
 function seekByFraction(frac){ seekAudio(frac); }
-function handleSeekKeys(e, fracGetter){
-  const k=e.key;
-  if(k==='ArrowLeft'){ e.preventDefault(); seekByDelta(-5); }
-  else if(k==='ArrowRight'){ e.preventDefault(); seekByDelta(5); }
-  else if(k==='Home'){ e.preventDefault(); seekByFraction(0); }
-  else if(k==='End'){ e.preventDefault(); seekByFraction(1); }
-  else if(k===' ' || k==='Enter'){ e.preventDefault(); const id=fracGetter; if(id) play(id); }
-  else return;
-}
 document.getElementById('pWave').addEventListener('keydown',e=>{
   const k=e.key;
   if(k==='ArrowLeft'){ e.preventDefault(); seekByDelta(-5); }
@@ -735,24 +719,13 @@ document.getElementById('pWave').addEventListener('keydown',e=>{
   else if(k===' '){ e.preventDefault(); const b=document.getElementById('pPlay'); if(b) b.click(); }
 });
 function handleCoverClick(e,id){
-  if(e.target.closest('.playbtn') || e.target.closest('.card-wave') || e.target.closest('.audio-progress')) return;
-  if(id===currentId && audioEl){
-    const rect=e.currentTarget.getBoundingClientRect();
-    const frac=(e.clientX-rect.left)/rect.width;
-    seekAudio(frac);
-  } else {
-    play(id);
-  }
+  // 卡片波形不做拖动定位，定位只在底部播放条；点波形即播放/暂停
+  if(e.target.closest('.playbtn') || e.target.closest('.card-wave')) return;
+  play(id);
 }
 function handleWaveClick(e,id){
   e.stopPropagation();
-  if(id===currentId && audioEl){
-    const rect=e.currentTarget.getBoundingClientRect();
-    const frac=(e.clientX-rect.left)/rect.width;
-    seekAudio(frac);
-  } else {
-    play(id);
-  }
+  play(id);
 }
 
 function render(){
@@ -774,17 +747,15 @@ function render(){
         <div class="audio-content" ${noAudio?'style="opacity:.55"':''}>
           <div class="audio-title-row">
             <div style="min-width:0">
-              ${isPlaying?'<div class="playing-label">● NOW PLAYING</div>':''}
               <div class="audio-title">${d.title}${noAudio?' <span class="status-pending">待上传</span>':''}</div>
               <div class="audio-subtitle">${d.id} · ${d.key} · ${d.bpm}BPM · ${fmtDur(d.dur)} · En${d.energy} Q${d.quality}</div>
             </div>
             <div class="badges">${d.has_abc?'<span class="badge abc">ABC</span>':''}${d.has_midi?'<span class="badge midi">MIDI</span>':''}</div>
           </div>
-          <div class="card-wave" ${noAudio?'':`tabindex="0" role="slider" aria-label="${d.title} 波形进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" onkeydown="handleSeekKeys(event,'${d.id}')" onclick="handleWaveClick(event,'${d.id}')"`}>${wave}</div>
+          <div class="card-wave" ${noAudio?'':`tabindex="0" role="button" aria-label="${isPlaying?'暂停':'播放'} ${d.title}" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();play('${d.id}');}" onclick="event.stopPropagation();play('${d.id}')"`}>${wave}</div>
           <div class="audio-controls">
             <button class="playbtn ${isPlaying?'playing':''}" ${noAudio?'disabled title="音频待上传"':`onclick="event.stopPropagation();play('${d.id}')"`} aria-label="${isPlaying?'暂停 '+d.title:'播放 '+d.title}">${isPlaying?'Ⅱ':'▶'}</button>
-            <div class="audio-progress" ${noAudio?'':`tabindex="0" role="slider" aria-label="${d.title} 进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" onkeydown="handleSeekKeys(event,'${d.id}')" onclick="handleWaveClick(event,'${d.id}')"`}><div style="width:${isPlaying&&audioEl&&isFinite(audioEl.duration)&&audioEl.duration>0? (audioEl.currentTime/audioEl.duration*100):0}%"></div></div>
-            <span>${isPlaying&&audioEl?fmtTime(audioEl.currentTime):fmtDur(d.dur)}</span>
+            <span class="audio-duration">${fmtDur(d.dur)}</span>
           </div>
           <div class="card-dl">
             ${noAudio?`<span class="dl" style="opacity:.3" title="音频待上传">⬇待上传</span>`:`<a class="dl primary" href="${dlUrl(d.id,'audio')}" download>⬇音频</a>`}
