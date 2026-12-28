@@ -2,8 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Demo J · 流光卡片 + 波形 + 底部播放条</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sound · Lib — AI 纯音乐素材库</title>
+<meta name="description" content="AI 生成纯音乐素材：在线试听，下载音频、ABC 乐谱与 MIDI。武侠、氛围、实验、世界音乐等多种风格，带调性、BPM 与能量标注。">
+<meta property="og:title" content="Sound · Lib — AI 纯音乐素材库">
+<meta property="og:description" content="在线试听，下载音频、ABC 乐谱与 MIDI 的 AI 纯音乐素材库。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2307090f'/%3E%3Cpath d='M15 50 L30 50 L38 28 L48 72 L56 40 L62 50 L85 50' stroke='%2351c9e7' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root{--bg:#07090f;--bg2:#0f1320;--card:#151725;--border:#1f2636;--text:#ecf0f8;--muted:#aaaac0;--accent:#6255ed;--accent2:#51c9e7;--gold:#ffd60a;--accent3:#bc78ef;--sc-bg:rgba(255,255,255,.06);--sc-border:rgba(255,255,255,.1);--sc-indicator-bg:#1a2030;--sc-text:#8892ad;--sc-active-text:#fff;}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -43,6 +48,11 @@
     .search input{font-size:12px}
   }
   .stats{font-size:12px;color:var(--muted);flex-shrink:0;white-space:nowrap}
+  .intro{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:9px 16px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);background:rgba(15,19,32,.5)}
+  .intro b{color:var(--text);font-weight:600}
+  .intro .legend{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap}
+  .intro .legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+  @media (max-width:640px){.intro{gap:6px;padding:8px 12px}.intro .legend{margin-left:0}}
 
   .adv{display:none;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg2)}
   .adv.open{display:block}
@@ -146,7 +156,9 @@
   .audio-meta, .audio-controls { display: flex; align-items: center; justify-content: space-between; }
   .audio-meta, .audio-controls > span { font-size: 11px; color: #aaaac0; }
   .audio-title { font-size: 14px; font-weight: 600; margin-top: 1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .audio-subtitle { margin-top: 2px; font-size: 10px; color: #aaaac0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .audio-subtitle { margin-top: 3px; font-size: 11.5px; color: #c9cfe0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .audio-meta { margin-top: 2px; font-size: 10.5px; color: #8b93ad; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .audio-meta .en-dots{letter-spacing:1px;color:#aab2cc}
   .audio-controls button {
     width: 30px; height: 30px; flex-shrink:0;
     border: 1px solid #ffffff35; border-radius: 50%;
@@ -160,7 +172,7 @@
   .card-wave { height: 30px; margin: 2px 0; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.04); cursor:pointer; position:relative; flex-shrink:0; }
   .audio-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
   .audio-title-row .badges{flex-shrink:0;padding-top:2px}
-  .status-pending{color:#ffd60a;font-size:10px;letter-spacing:1px}
+  .status-pending{color:#8b93ad;font-size:10px;letter-spacing:1px;font-weight:400}
   .dl-icon{flex:0 0 auto;width:auto;padding:5px 8px}
   .card-wave svg { width:100%; height:100%; display:block; }
   .audio-card .card-wave svg { opacity: .55; transition: opacity .25s; }
@@ -252,6 +264,7 @@
   </div>
 </div>
 
+<div class="intro"><span><b>AI 生成纯音乐素材</b> · 在线试听，下载音频 / ABC 乐谱 / MIDI · 个人与独立项目可免费使用，商用请先联系确认</span><span class="legend"><span>波形颜色＝能量</span><span><i style="background:#00e5ff"></i>舒缓</span><span><i style="background:#ffd60a"></i>适中</span><span><i style="background:#ff4d6d"></i>高能</span></span></div>
 <div class="filter-hint" id="filterHint"><span id="filterHintText"></span><button onclick="clearAllFilters()">清除筛选</button></div>
 
 <div class="adv" id="adv">
@@ -736,6 +749,9 @@ function handleWaveClick(e,id){
   play(id);
 }
 
+function esc(t){return String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function cardLine1(d){const parts=[d.genre];if(d.scene&&d.scene!==d.genre)parts.push(d.scene);if(d.mood&&d.mood!=='见prompt')parts.push(d.mood);return esc(parts.filter(Boolean).join(' · '));}
+function enDots(e){return '●'.repeat(e)+'○'.repeat(Math.max(0,5-e));}
 function render(){
   const list=DATA.filter(match);
   document.getElementById('count').textContent=list.length+' 条';
@@ -756,7 +772,8 @@ function render(){
           <div class="audio-title-row">
             <div style="min-width:0">
               <div class="audio-title">${d.title}${noAudio?' <span class="status-pending">待上传</span>':''}</div>
-              <div class="audio-subtitle">${d.id} · ${d.key} · ${d.bpm}BPM · ${fmtDur(d.dur)} · En${d.energy} Q${d.quality}</div>
+              <div class="audio-subtitle" title="${esc(d.id)}">${cardLine1(d)}</div>
+              <div class="audio-meta">${esc(d.instruments)} · ${d.key} · ${d.bpm} BPM · <span class="en-dots" title="能量 ${d.energy}/5">${enDots(d.energy)}</span> · 品质 ${d.quality}</div>
             </div>
             <div class="badges">${d.has_abc?'<span class="badge abc">ABC</span>':''}${d.has_midi?'<span class="badge midi">MIDI</span>':''}</div>
           </div>
@@ -766,9 +783,9 @@ function render(){
             <span class="audio-duration">${fmtDur(d.dur)}</span>
           </div>
           <div class="card-dl">
-            ${noAudio?`<span class="dl" style="opacity:.3" title="音频待上传">⬇待上传</span>`:`<a class="dl primary" href="${dlUrl(d.id,'audio')}" download>⬇音频</a>`}
-            ${d.has_abc?`<a class="dl" href="${dlUrl(d.id,'abc')}" download>ABC</a>`:`<span class="dl" style="opacity:.3">ABC</span>`}
-            ${d.has_midi?`<a class="dl" href="${dlUrl(d.id,'midi')}" download>MIDI</a>`:`<span class="dl" style="opacity:.3">MIDI</span>`}
+            ${noAudio?`<span class="dl" style="opacity:.45" title="音频待上传">⬇待上传</span>`:`<a class="dl primary" href="${dlUrl(d.id,'audio')}" download>⬇音频</a>`}
+            ${d.has_abc?`<a class="dl" href="${dlUrl(d.id,'abc')}" download>ABC</a>`:`<span class="dl" style="opacity:.45">ABC</span>`}
+            ${d.has_midi?`<a class="dl" href="${dlUrl(d.id,'midi')}" download>MIDI</a>`:`<span class="dl" style="opacity:.45">MIDI</span>`}
           </div>
         </div>
       </div>`;
@@ -787,14 +804,14 @@ function render(){
           <button class="playbtn ${isPlaying?'playing':''}" ${noAudio?'disabled title="音频待上传"':`onclick="event.stopPropagation();play('${d.id}')"`} aria-label="${isPlaying?'暂停 '+d.title:'播放 '+d.title}">${isPlaying?'Ⅱ':'▶'}</button>
         </div>
         <div class="info">
-          <div class="title">${d.title} ${noAudio?'<span style="font-size:10px;color:#ffd60a">待上传</span>':''}</div>
-          <div class="sub">${d.id} · ${d.instruments}</div>
-          <div class="meta"><span><b>${d.key}</b></span><span>${d.bpm}BPM</span><span>${fmtDur(d.dur)}</span><span>En${d.energy}</span><span>Q${d.quality}</span><span>${d.loopable.includes('可循环')?'✓':'~'}</span></div>
+          <div class="title">${d.title} ${noAudio?'<span class="status-pending">待上传</span>':''}</div>
+          <div class="sub" title="${esc(d.id)}">${cardLine1(d)} · ${esc(d.instruments)}</div>
+          <div class="meta"><span><b>${d.key}</b></span><span>${d.bpm} BPM</span><span>${fmtDur(d.dur)}</span><span title="能量 ${d.energy}/5">${enDots(d.energy)}</span><span>品质 ${d.quality}</span><span>${d.loopable.includes('可循环')?'可循环':'需修剪'}</span></div>
         </div>
         <div class="dl">
-          ${noAudio?`<span class="lbtn" style="opacity:.3" title="音频待上传">待上传</span>`:`<a class="lbtn primary" href="${dlUrl(d.id,'audio')}" download>⬇</a>`}
-          ${d.has_abc?`<a class="lbtn" href="${dlUrl(d.id,'abc')}" download>ABC</a>`:`<span class="lbtn" style="opacity:.3">ABC</span>`}
-          ${d.has_midi?`<a class="lbtn" href="${dlUrl(d.id,'midi')}" download>MIDI</a>`:`<span class="lbtn" style="opacity:.3">MIDI</span>`}
+          ${noAudio?`<span class="lbtn" style="opacity:.45" title="音频待上传">待上传</span>`:`<a class="lbtn primary" href="${dlUrl(d.id,'audio')}" download>⬇</a>`}
+          ${d.has_abc?`<a class="lbtn" href="${dlUrl(d.id,'abc')}" download>ABC</a>`:`<span class="lbtn" style="opacity:.45">ABC</span>`}
+          ${d.has_midi?`<a class="lbtn" href="${dlUrl(d.id,'midi')}" download>MIDI</a>`:`<span class="lbtn" style="opacity:.45">MIDI</span>`}
         </div>
       </div>`;
     }).join('') || '<div class="empty"><div>无匹配结果</div><button onclick="clearAllFilters()">清除筛选</button></div>';
