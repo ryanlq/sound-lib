@@ -443,87 +443,123 @@ function match(d){if(!resFn(d))return false;if(!advMatch(d))return false;if(stat
 
 function dlUrl(id,type){if(type==='audio')return 'audio/'+id+'.opus';if(type==='abc')return 'abc/'+id+'.abc';if(type==='midi')return 'midi/'+id+'.mid';return '#';}
 
+function effectiveDuration(){
+  if(audioEl && isFinite(audioEl.duration) && audioEl.duration>0) return audioEl.duration;
+  const d=DATA.find(x=>x.id===currentId);
+  return d ? d.dur : 0;
+}
 function seekAudio(frac){
   if(!audioEl) return;
-  const dur=audioEl.duration;
+  const dur=effectiveDuration();
   if(!isFinite(dur)||dur<=0) return;
   audioEl.currentTime=Math.max(0,Math.min(1,frac))*dur;
 }
 
+function ensureAudio(){
+  if(audioEl) return audioEl;
+  audioEl=new Audio();
+  audioEl.preload='metadata';
+  audioEl.addEventListener('play',()=>{ updatePlayingState(); });
+  audioEl.addEventListener('pause',()=>{ updatePlayingState(); });
+  audioEl.addEventListener('ended',()=>{ updatePlayingState(); });
+  audioEl.addEventListener('error',()=>{ onPlayError(new Error('音频加载失败')); });
+  audioEl.addEventListener('timeupdate',onTimeUpdate);
+  audioEl.addEventListener('loadedmetadata',()=>{
+    document.getElementById('pTime').textContent=fmtTime(audioEl.currentTime)+' / '+fmtTime(audioEl.duration);
+    const d=DATA.find(x=>x.id===currentId);
+    if(d) drawPlayerWave(d,0);
+  });
+  return audioEl;
+}
+function isAudioPlaying(){ return !!(audioEl && !audioEl.paused && !audioEl.ended); }
+function onPlayError(e){
+  console.error(e);
+  const t=document.getElementById('pTime');
+  if(t) t.textContent='播放失败';
+  updatePlayingState();
+}
 function play(id){
   const d=DATA.find(x=>x.id===id);
-  if(!d) return;
-  if(currentId===id && audioEl){
-    if(audioEl.paused){ audioEl.play(); playing=true; document.getElementById('pPlay').textContent='⏸'; document.getElementById('pCover').classList.add('playing'); }
-    else { audioEl.pause(); playing=false; document.getElementById('pPlay').textContent='▶'; document.getElementById('pCover').classList.remove('playing'); }
-    updatePlayingState();
+  if(!d || !d.has_audio) return;
+  const el=ensureAudio();
+  if(currentId===id){
+    if(el.paused){ el.play().catch(onPlayError); }
+    else { el.pause(); }
     return;
   }
   currentId=id;
-  playing=true;
   const p=document.getElementById('player');
   document.getElementById('pTitle').textContent=d.title;
   document.getElementById('pSub').textContent=d.key+' · '+d.bpm+' BPM · '+fmtDur(d.dur);
   p.classList.add('show');
-  document.getElementById('pCover').classList.add('playing');
   document.getElementById('pDl').innerHTML=
     '<a href="'+dlUrl(id,'audio')+'" download>⬇音频</a>'+
     (d.has_abc?'<a href="'+dlUrl(id,'abc')+'" download>ABC</a>':'')+
     (d.has_midi?'<a href="'+dlUrl(id,'midi')+'" download>MIDI</a>':'');
-  if(!audioEl){
-    audioEl=new Audio();
-    audioEl.preload='auto';
-    audioEl.addEventListener('timeupdate',onTimeUpdate);
-    audioEl.addEventListener('ended',onEnded);
-    audioEl.addEventListener('loadedmetadata',()=>{document.getElementById('pTime').textContent=fmtTime(audioEl.currentTime)+' / '+fmtTime(audioEl.duration); drawPlayerWave(DATA.find(x=>x.id===currentId),0);});
-  }
-  audioEl.src=dlUrl(id,'audio');
-  audioEl.play().then(()=>{document.getElementById('pPlay').textContent='⏸';}).catch(e=>console.error(e));
   document.getElementById('pTime').textContent='0:00 / '+fmtDur(d.dur);
+  el.src=dlUrl(id,'audio');
+  el.play().catch(onPlayError);
   drawPlayerWave(d,0);
   updatePlayingState();
   startProgressLoop();
 }
-
 function onTimeUpdate(){
   if(!audioEl) return;
-  const cur=audioEl.currentTime, dur=audioEl.duration;
-  if(!isFinite(dur)) return;
+  const cur=audioEl.currentTime;
+  const dur=effectiveDuration();
+  if(!isFinite(dur)||dur<=0) return;
   document.getElementById('pTime').textContent=fmtTime(cur)+' / '+fmtTime(dur);
 }
-function onEnded(){ playing=false; document.getElementById('pPlay').textContent='▶'; document.getElementById('pCover').classList.remove('playing'); updatePlayingState(); }
+function onEnded(){ updatePlayingState(); }
 function updatePlayingState(){
-  document.querySelectorAll('.audio-card').forEach(c=>c.classList.toggle('playing', c.dataset.id===currentId && playing));
-  document.querySelectorAll('.lrow').forEach(r=>r.classList.toggle('playing', r.dataset.id===currentId && playing));
-  document.querySelectorAll('.playbtn').forEach(btn=>{
-    const card=btn.closest('.audio-card')||btn.closest('.lrow');
-    const id=card?card.dataset.id:null;
-    if(id===currentId && playing){
-      btn.innerHTML='Ⅱ'; btn.classList.add('playing');
-    } else {
-      btn.innerHTML='▶'; btn.classList.remove('playing');
+  const active=isAudioPlaying();
+  playing=active;
+  document.querySelectorAll('.audio-card').forEach(c=>{
+    const isCur=c.dataset.id===currentId;
+    c.classList.toggle('playing', isCur && active);
+    const label=c.querySelector('.playing-label');
+    if(label){
+      const track=DATA.find(x=>x.id===c.dataset.id);
+      label.textContent = (isCur && active) ? '● NOW PLAYING' : (track && !track.has_audio ? '待上传' : 'READY');
     }
   });
+  document.querySelectorAll('.lrow').forEach(r=>r.classList.toggle('playing', r.dataset.id===currentId && active));
+  document.querySelectorAll('.playbtn').forEach(btn=>{
+    const card=btn.closest('.audio-card')||btn.closest('.lrow');
+    const isCur=!!(card && card.dataset.id===currentId);
+    btn.textContent = (isCur && active) ? 'Ⅱ' : '▶';
+    btn.classList.toggle('playing', isCur && active);
+  });
+  document.getElementById('pPlay').textContent = active ? '⏸' : '▶';
+  document.getElementById('pCover').classList.toggle('playing', active);
 }
 function startProgressLoop(){
   if(rafId) cancelAnimationFrame(rafId);
   function loop(){
-    if(audioEl && playing && !audioEl.paused){
-      const dur=audioEl.duration;
-      const progress=isFinite(dur)&&dur>0 ? audioEl.currentTime/dur : 0;
-      const d=DATA.find(x=>x.id===currentId);
-      if(d) drawPlayerWave(d,progress);
-    }
     rafId=requestAnimationFrame(loop);
+    if(!audioEl || !currentId) return;
+    const dur=effectiveDuration();
+    const hasDur=isFinite(dur) && dur>0;
+    const progress=hasDur ? Math.min(1, audioEl.currentTime/dur) : 0;
+    const d=DATA.find(x=>x.id===currentId);
+    if(d && !audioEl.paused) drawPlayerWave(d,progress);
+    if(hasDur){
+      const card=document.querySelector('.audio-card[data-id="'+currentId+'"]');
+      if(card){
+        const bar=card.querySelector('.audio-progress div');
+        if(bar) bar.style.width=(progress*100)+'%';
+        const span=card.querySelector('.audio-controls > span:last-child');
+        if(span) span.textContent=fmtTime(audioEl.currentTime);
+        document.getElementById('pTime').textContent=fmtTime(audioEl.currentTime)+' / '+fmtTime(dur);
+      }
+    }
   }
   rafId=requestAnimationFrame(loop);
 }
-
 document.getElementById('pPlay').onclick=()=>{
   if(!audioEl) return;
-  if(audioEl.paused){ audioEl.play(); playing=true; document.getElementById('pPlay').textContent='⏸'; document.getElementById('pCover').classList.add('playing'); }
-  else { audioEl.pause(); playing=false; document.getElementById('pPlay').textContent='▶'; document.getElementById('pCover').classList.remove('playing'); }
-  updatePlayingState();
+  if(audioEl.paused){ audioEl.play().catch(onPlayError); }
+  else { audioEl.pause(); }
 };
 
 const pCanvas=document.getElementById('pWaveCanvas');
