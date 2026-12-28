@@ -8,11 +8,14 @@
   :root{--bg:#07090f;--bg2:#0f1320;--card:#151725;--border:#1f2636;--text:#ecf0f8;--muted:#aaaac0;--accent:#6255ed;--accent2:#51c9e7;--gold:#ffd60a;--accent3:#bc78ef;--sc-bg:rgba(255,255,255,.06);--sc-border:rgba(255,255,255,.1);--sc-indicator-bg:#1a2030;--sc-text:#8892ad;--sc-active-text:#fff;}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
-  .header{position:sticky;top:0;z-index:30;background:rgba(7,9,15,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:10px 16px}
-  .hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .logo{font-weight:900;font-size:18px;letter-spacing:-.5px}
+  .header{position:sticky;top:0;z-index:30;background:rgba(7,9,15,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:8px 14px}
+  /* 桌面：Logo/搜索/视图/资源/计数/筛选 同行；移动端：第一行 Logo+计数+筛选，第二行搜索+筛选横滑 */
+  .topbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+  .topbar .toolbar-left{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0}
+  .topbar .toolbar-left > div{flex-shrink:0}
+  .logo{font-weight:900;font-size:17px;letter-spacing:-.5px;flex-shrink:0;white-space:nowrap}
   .logo span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .search{flex:1;min-width:160px;position:relative}
+  .search{position:relative;flex:0 1 320px;min-width:140px;margin-left:auto}
   .search input{width:100%;padding:9px 12px 9px 34px;border-radius:12px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:13px;outline:none}
   .search input:focus{border-color:var(--accent)}
   .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--muted);fill:none}
@@ -28,18 +31,18 @@
   .adv-actions button{padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;cursor:pointer}
   @media (max-width:640px){
     .header{padding:8px 10px}
-    .hrow{gap:8px}
     .logo{font-size:16px}
-    .search{flex-basis:100%;order:3;min-width:0}
-    .toolbar{padding:8px 10px;gap:8px}
-    .toolbar-left{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
-    .toolbar-left::-webkit-scrollbar{display:none}
-    .toolbar-left > div{flex-shrink:0}
-    .stats{margin-left:auto;flex-shrink:0}
+    /* 移动端网格两行：第一行 Logo/搜索/筛选，第二行筛选横滑+计数 */
+    .topbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"logo search adv" "controls controls count";row-gap:8px;column-gap:8px}
+    .topbar .logo{grid-area:logo}
+    .topbar .search{grid-area:search;min-width:0;margin-left:0}
+    .topbar #advBtn{grid-area:adv}
+    .topbar .toolbar-left{grid-area:controls;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .topbar .toolbar-left::-webkit-scrollbar{display:none}
+    .topbar .stats{grid-area:count;align-self:center}
+    .search input{font-size:12px}
   }
-  .toolbar{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
-  .toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .stats{font-size:12px;color:var(--muted)}
+  .stats{font-size:12px;color:var(--muted);flex-shrink:0;white-space:nowrap}
 
   .adv{display:none;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg2)}
   .adv.open{display:block}
@@ -229,27 +232,23 @@
 </style>
 </head>
 <body>
+<!-- 顶栏：桌面一行，移动端两行（Logo/计数/筛选 | 搜索 | 视图横滑） -->
 <div class="header">
-  <div class="hrow">
+  <div class="topbar">
     <div class="logo">Sound<span>·Lib</span></div>
     <div class="search">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-      <input id="q" placeholder="搜索主题、调性、乐器、编号...">
+      <input id="q" placeholder="搜主题/调性/乐器/编号">
     </div>
+    <div class="toolbar-left">
+      <div id="viewSc"></div>
+      <div id="resSc"></div>
+    </div>
+    <span class="stats" id="count">—</span>
     <button class="icon-btn" id="advBtn" onclick="toggleAdv()" aria-label="高级筛选">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
       <span class="dot" id="advDot">0</span>
     </button>
-  </div>
-</div>
-
-<div class="toolbar">
-  <div class="toolbar-left">
-    <div id="viewSc"></div>
-    <div id="resSc"></div>
-  </div>
-  <div class="stats">
-    <span id="count">—</span>
   </div>
 </div>
 
