@@ -1,0 +1,14 @@
+# 音频与乐谱文件本地存放，不进 git（约 366MB）
+audio/
+abc/
+midi/
+# 本地调试服务日志
+*.log
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 本地软链（指向 scratchpad 音频）
+abc
+audio
+midi

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Demo J · 流光卡片 + 波形 + 底部播放条</title>
+<style>
+  :root{--bg:#07090f;--bg2:#0f1320;--card:#151725;--border:#1f2636;--text:#ecf0f8;--muted:#aaaac0;--accent:#6255ed;--accent2:#51c9e7;--gold:#ffd60a;--accent3:#bc78ef;--sc-bg:rgba(255,255,255,.06);--sc-border:rgba(255,255,255,.1);--sc-indicator-bg:#1a2030;--sc-text:#8892ad;--sc-active-text:#fff;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  .header{position:sticky;top:0;z-index:30;background:rgba(7,9,15,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:10px 16px}
+  .hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .logo{font-weight:900;font-size:18px;letter-spacing:-.5px}
+  .logo span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .search{flex:1;min-width:160px;position:relative}
+  .search input{width:100%;padding:9px 12px 9px 34px;border-radius:12px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:13px;outline:none}
+  .search input:focus{border-color:var(--accent)}
+  .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--muted);fill:none}
+  .icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--bg2);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+  .icon-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .toolbar{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+  .toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .stats{font-size:12px;color:var(--muted)}
+
+  .adv{display:none;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg2)}
+  .adv.open{display:block}
+  .adv-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .adv-row:last-child{margin-bottom:0}
+  .adv-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;min-width:52px}
+  .adv-opts{display:flex;gap:6px;flex-wrap:wrap}
+  .aopt{padding:4px 10px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:11px;cursor:pointer}
+  .aopt.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .adv-select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:4px 8px;font-size:11px}
+
+  .content{position:relative;padding:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:12px 16px 160px}
+  @media (max-width:640px){.grid{grid-template-columns:1fr;gap:12px;padding:10px 12px 170px}}
+
+  /* 流光卡片 */
+  .audio-card {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 180px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--card);
+    color: white;
+    font-family: system-ui, sans-serif;
+    transition: transform .2s;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,.06);
+  }
+  .audio-card:active{transform:scale(.97)}
+  .light-border {
+    position: absolute;
+    z-index: -1;
+    inset: -150%;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      transparent 235deg,
+      #6255ed 260deg,
+      #51c9e7 280deg,
+      #bc78ef 300deg,
+      transparent 325deg,
+      transparent 360deg
+    );
+    animation: border-flow 7s linear infinite;
+    opacity: 0;
+    transition: opacity 1s;
+  }
+  .audio-card.playing .light-border { opacity: 1; }
+  @keyframes border-flow { to { transform: rotate(360deg); } }
+  .audio-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 1.5px;
+    border-radius: 19px;
+    background: #151725;
+  }
+  .light-inner {
+    position: absolute;
+    z-index: -1;
+    width: 150%;
+    height: 180%;
+    top: -40%;
+    left: -30%;
+    background:
+      radial-gradient(ellipse at 25% 50%, rgba(105,79,235,.45), transparent 45%),
+      radial-gradient(ellipse at 75% 45%, rgba(38,157,201,.32), transparent 42%),
+      radial-gradient(ellipse at 55% 85%, rgba(176,84,193,.22), transparent 40%);
+    filter: blur(30px);
+    opacity: .75;
+    animation: inner-flow 12s ease-in-out infinite alternate;
+    transition: opacity 1s;
+  }
+  .audio-card.playing .light-inner { opacity: .9; }
+  .audio-card:not(.playing) .light-border { animation-play-state: paused; opacity: .08; }
+  .audio-card:not(.playing) .light-inner { animation-play-state: paused; opacity: .18; }
+  @keyframes inner-flow {
+    0% { transform: translateX(-12%) translateY(2%) scale(.9); }
+    50% { transform: translateX(5%) translateY(-5%) scale(1.05); }
+    100% { transform: translateX(15%) translateY(3%) scale(.95); }
+  }
+  .audio-content {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    padding: 16px 18px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .audio-meta, .audio-controls { display: flex; align-items: center; justify-content: space-between; }
+  .audio-meta, .audio-controls > span { font-size: 11px; color: #aaaac0; }
+  .playing-label { color: #b9aaff; font-size: 10px; letter-spacing: 1.5px; }
+  .audio-title { font-size: 16px; font-weight: 600; margin-top: 2px; }
+  .audio-subtitle { margin-top: 4px; font-size: 11px; color: #aaaac0; }
+  .audio-controls button {
+    width: 34px; height: 34px;
+    border: 1px solid #ffffff35; border-radius: 50%;
+    color: white; background: #ffffff15; cursor: pointer; font-size: 14px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .audio-controls button.playing { background: linear-gradient(135deg,#6255ed,#51c9e7); border-color:transparent; }
+  .audio-progress { height: 3px; flex: 1; margin: 0 12px; border-radius: 5px; background: #ffffff25; overflow: hidden; cursor:pointer; position:relative; }
+  .audio-progress div { height: 100%; background: linear-gradient(90deg, #8d7bff, #70d5ef); transition: width .1s linear; }
+  /* wave inside card */
+  .card-wave { height: 40px; margin: 6px 0; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.04); cursor:pointer; position:relative; }
+  .card-wave svg { width:100%; height:100%; display:block; }
+  .badges { display:flex; gap:4px; }
+  .badge{font-size:9px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.5);color:#fff;font-weight:600;}
+  .badge.abc{background:rgba(255,214,10,.25);color:var(--gold)}
+  .badge.midi{background:rgba(0,229,255,.2);color:var(--accent2)}
+  .card-dl { display:flex; gap:4px; margin-top:4px; }
+  .dl { flex:1; padding:5px 4px; border-radius:7px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:#fff; font-size:10px; font-weight:600; cursor:pointer; text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center; }
+  .dl.primary { background:linear-gradient(135deg,#6255ed,#51c9e7); border-color:transparent; }
+  .dl:hover { border-color:var(--accent); }
+  .dl:disabled { opacity:.3; cursor:not-allowed; }
+
+  .list{padding:6px 16px 170px}
+  .lrow{display:grid;grid-template-columns:80px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.06);transition:all .2s;margin-bottom:8px;background:var(--card);position:relative;overflow:hidden;isolation:isolate}
+  .lrow.playing{border-color:var(--accent);box-shadow:0 0 20px rgba(98,85,237,.25)}
+  .lrow.playing::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(98,85,237,.12),transparent);z-index:0}
+  .lrow>*{position:relative;z-index:1}
+  .lrow .cover{width:80px;height:56px;border-radius:10px;background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}
+  .lrow .cover svg.wave{width:100%;height:100%;position:absolute;inset:0}
+  .lrow .cover .playbtn{position:relative;z-index:2;width:30px;height:30px;border-radius:50%;border:none;background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid rgba(255,255,255,.2)}
+  .lrow .cover .playbtn svg{width:12px;height:12px;fill:#fff;margin-left:2px}
+  .lrow .cover .playbtn.playing svg{margin-left:0}
+  .lrow .info{min-width:0}
+  .lrow .title{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lrow .sub{font-size:10px;color:var(--muted)}
+  .lrow .meta{display:flex;gap:6px;font-size:10px;color:var(--muted);margin-top:3px;flex-wrap:wrap}
+  .lrow .meta b{color:var(--text)}
+  .lrow .dl{display:flex;gap:3px}
+  .lbtn{padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);font-size:9px;cursor:pointer;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+  .lbtn.primary{background:linear-gradient(135deg,#6255ed,#51c9e7);border-color:transparent}
+  .lbtn:hover{border-color:var(--accent)}
+  .lbtn:disabled{opacity:.3;cursor:not-allowed}
+
+  .empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)}
+
+  /* bottom player */
+  .player{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(7,9,15,.98);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:10px 16px;transform:translateY(100%);transition:transform .3s}
+  .player.show{transform:translateY(0)}
+  .player-top{display:flex;align-items:center;gap:12px}
+  .player-cover{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#2a1f5e,#0f3a3a);flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .player-cover.playing{animation:coverPulse 1.2s ease-in-out infinite}
+  @keyframes coverPulse{0%,100%{box-shadow:0 0 0 0 rgba(98,85,237,.5)}50%{box-shadow:0 0 0 6px rgba(98,85,237,0)}}
+  .player-info{flex:1;min-width:0}
+  .player-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .player-sub{font-size:11px;color:var(--muted)}
+  .player-dl{display:flex;gap:6px}
+  .player-dl a{padding:5px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-size:10px;text-decoration:none}
+  .player-dl a:hover{border-color:var(--accent)}
+  .player-ctrl{display:flex;gap:8px;align-items:center}
+  .pbtn{width:38px;height:38px;border-radius:50%;border:none;background:linear-gradient(135deg,#6255ed,#51c9e7);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;box-shadow:0 2px 12px rgba(98,85,237,.4);transition:transform .15s}
+  .pbtn:hover{transform:scale(1.08)}
+  .player-wave{margin-top:10px;height:52px;position:relative;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.03);border:1px solid var(--border);cursor:pointer}
+  .player-wave canvas{width:100%;height:100%;display:block}
+  .player-time{position:absolute;bottom:4px;right:8px;font-size:9px;color:var(--muted);font-family:monospace;background:rgba(7,9,15,.6);padding:1px 5px;border-radius:3px}
+  @media (prefers-reduced-motion: reduce){.light-border,.light-inner{animation:none}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="hrow">
+    <div class="logo">Sound<span>·Lib</span></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="q" placeholder="搜索主题、调性、乐器、编号...">
+    </div>
+    <button class="icon-btn" id="advBtn" onclick="toggleAdv()" aria-label="高级筛选">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="toolbar-left">
+    <div id="viewSc"></div>
+    <div id="resSc"></div>
+  </div>
+  <div class="stats">
+    <span id="count">—</span>
+  </div>
+</div>
+
+<div class="adv" id="adv">
+  <div class="adv-row">
+    <span class="adv-label">Energy</span>
+    <div class="adv-opts" id="advEnergy"></div>
+  </div>
+  <div class="adv-row">
+    <span class="adv-label">Quality</span>
+    <div class="adv-opts" id="advQuality"></div>
+  </div>
+  <div class="adv-row">
+    <span class="adv-label">Loop</span>
+    <div class="adv-opts" id="advLoop"></div>
+  </div>
+  <div class="adv-row">
+    <span class="adv-label">调性</span>
+    <select class="adv-select" id="advKey"><option value="">全部</option></select>
+  </div>
+  <div class="adv-row">
+    <span class="adv-label">场景</span>
+    <select class="adv-select" id="advScene"><option value="">全部</option></select>
+  </div>
+  <div class="adv-row">
+    <span class="adv-label">批次</span>
+    <select class="adv-select" id="advBatch"><option value="">全部</option></select>
+  </div>
+</div>
+
+<div class="content" id="content">
+  <div id="gridOrList"></div>
+</div>
+
+<!-- bottom player -->
+<div class="player" id="player">
+  <div class="player-top">
+    <div class="player-cover" id="pCover"><svg width="18" height="18" viewBox="0 0 24 24" fill="#6255ed"><path d="M8 5v14l11-7z"/></svg></div>
+    <div class="player-info">
+      <div class="player-title" id="pTitle">—</div>
+      <div class="player-sub" id="pSub">—</div>
+    </div>
+    <div class="player-dl" id="pDl"></div>
+    <div class="player-ctrl">
+      <button class="pbtn" id="pPlay">▶</button>
+    </div>
+  </div>
+  <div class="player-wave" id="pWave">
+    <canvas id="pWaveCanvas"></canvas>
+    <span class="player-time" id="pTime">0:00 / 0:00</span>
+  </div>
+</div>
+
+<script>
+const DATA = [{"id": "01-kezhan-a", "title": "雨夜客栈", "batch": "第一批", "scene": "客栈日常", "use": "BGM", "mood": "温暖、从容、微忧伤", "energy": 3, "loopable": "需修剪后循环", "dur": 179.7, "bpm": 72, "key": "D minor", "genre": "武侠室内乐", "instruments": "古琴、琵琶、木鱼/木块", "quality": "B", "group": "TG01-客栈日常", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "2.29", "rms": "-14.81"}, {"id": "01-kezhan-b", "title": "清晨茶摊", "batch": "第一批", "scene": "客栈日常", "use": "BGM", "mood": "日常、安静乐观", "energy": 3, "loopable": "不可直接循环（结尾未收）", "dur": 179.6, "bpm": 84, "key": "G major pentatonic", "genre": "武侠室内乐", "instruments": "琵琶、笛子、鼓、长笛", "quality": "C", "group": "TG01-客栈日常", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.86", "rms": "-15.05"}, {"id": "01-kezhan-c", "title": "子夜空店", "batch": "第一批", "scene": "客栈日常", "use": "BGM", "mood": "孤寂、静止", "energy": 3, "loopable": "需修剪后循环", "dur": 179.6, "bpm": 60, "key": "A minor", "genre": "武侠室内乐", "instruments": "古琴、大提琴、钢琴", "quality": "B", "group": "TG01-客栈日常", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "2.38", "rms": "-15.09"}, {"id": "02-shanzhuang-a", "title": "山庄庭院夜话", "batch": "第一批", "scene": "山庄夜话", "use": "BGM", "mood": "克制、暗藏秘密", "energy": 3, "loopable": "可循环（结尾已收）", "dur": 179.9, "bpm": 66, "key": "D minor", "genre": "武侠室内乐", "instruments": "古琴、箫、中提琴、鼓、长笛", "quality": "B", "group": "TG02-山庄夜话", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.33", "rms": "-16.48"}, {"id": "02-shanzhuang-b", "title": "寿宴远乐", "batch": "第一批", "scene": "山庄夜话", "use": "BGM", "mood": "表面喜庆、底下不安", "energy": 4, "loopable": "需修剪后循环", "dur": 179.8, "bpm": 92, "key": "C major pentatonic", "genre": "武侠室内乐", "instruments": "琵琶、笛子、锣", "quality": "B", "group": "TG02-山庄夜话", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "2.54", "rms": "-15.23"}, {"id": "02-shanzhuang-c", "title": "山庄回廊子夜", "batch": "第一批", "scene": "山庄夜话", "use": "BGM", "mood": "猜疑、暗处脚步", "energy": 2, "loopable": "不可直接循环（结尾未收）", "dur": 179.9, "bpm": 58, "key": "E minor", "genre": "武侠室内乐", "instruments": "古琴、低音单簧管、钟、贝斯", "quality": "C", "group": "TG02-山庄夜话", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.19", "rms": "-15.24"}, {"id": "03-xinglu-a", "title": "雾山骑行", "batch": "第一批", "scene": "江湖行路", "use": "BGM", "mood": "开阔、自由带阴影", "energy": 4, "loopable": "需修剪后循环", "dur": 179.8, "bpm": 96, "key": "D major pentatonic", "genre": "武侠室内乐", "instruments": "琵琶、二胡、鼓", "quality": "B", "group": "TG03-江湖行路", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.71", "rms": "-16.02"}, {"id": "03-xinglu-b", "title": "渡船", "batch": "第一批", "scene": "江湖行路", "use": "BGM", "mood": "缓水、离别", "energy": 2, "loopable": "需修剪后循环", "dur": 180.0, "bpm": 76, "key": "G major pentatonic", "genre": "武侠室内乐", "instruments": "古琴、箫、长笛", "quality": "B", "group": "TG03-江湖行路", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.91", "rms": "-15.68"}, {"id": "03-xinglu-c", "title": "大漠落日", "batch": "第一批", "scene": "江湖行路", "use": "BGM", "mood": "辽阔、干旱、坚定", "energy": 3, "loopable": "需修剪后循环", "dur": 180.0, "bpm": 88, "key": "A minor", "genre": "武侠室内乐", "instruments": "笛子、三弦、鼓", "quality": "B", "group": "TG03-江湖行路", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.42", "rms": "-14.69"}, {"id": "04-zhuizong-a", "title": "雨夜追踪", "batch": "第一批", "scene": "雨夜追踪", "use": "BGM", "mood": "紧迫克制", "energy": 4, "loopable": "需修剪后循环", "dur": 179.1, "bpm": 112, "key": "D minor", "genre": "武侠紧张", "instruments": "琵琶、箫、大提琴", "quality": "B", "group": "TG04-雨夜追踪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.92", "rms": "-14.75"}, {"id": "04-zhuizong-b", "title": "屋顶追逐", "batch": "第一批", "scene": "雨夜追踪", "use": "BGM", "mood": "轻捷、危险", "energy": 5, "loopable": "需修剪后循环", "dur": 179.2, "bpm": 126, "key": "E minor", "genre": "武侠紧张", "instruments": "古筝、二胡", "quality": "B", "group": "TG04-雨夜追踪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.67", "rms": "-14.84"}, {"id": "04-zhuizong-c", "title": "雪地足迹", "batch": "第一批", "scene": "雨夜追踪", "use": "BGM", "mood": "寒冷、谨慎、恐惧", "energy": 3, "loopable": "可循环（结尾已收）", "dur": 180.0, "bpm": 70, "key": "C minor", "genre": "武侠紧张", "instruments": "古琴、钢琴、鼓", "quality": "B", "group": "TG04-雨夜追踪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "2.03", "rms": "-15.75"}, {"id": "05-souzheng-a", "title": "静室搜查", "batch": "第一批", "scene": "搜证探查", "use": "BGM", "mood": "专注、细腻", "energy": 3, "loopable": "需修剪后循环", "dur": 179.6, "bpm": 64, "key": "A minor", "genre": "武侠悬疑", "instruments": "古琴、钢琴、鼓", "quality": "B", "group": "TG05-搜证探查", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.77", "rms": "-16.02"}, {"id": "05-souzheng-b", "title": "旧信", "batch": "第一批", "scene": "搜证探查", "use": "BGM", "mood": "记忆浮现", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.4, "bpm": 60, "key": "F major pentatonic", "genre": "武侠悬疑", "instruments": "琵琶、箫、中提琴、长笛", "quality": "B", "group": "TG05-搜证探查", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.11", "rms": "-15.2"}, {"id": "05-souzheng-c", "title": "荒庙探查", "batch": "第一批", "scene": "搜证探查", "use": "BGM", "mood": "衰败、神圣而异样", "energy": 2, "loopable": "需修剪后循环", "dur": 179.4, "bpm": 56, "key": "D minor", "genre": "武侠悬疑", "instruments": "古琴、低音单簧管、木鱼、贝斯", "quality": "B", "group": "TG05-搜证探查", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-0.15", "rms": "-15.53"}, {"id": "06-zhizheng-a", "title": "门派议事对峙", "batch": "第一批", "scene": "质证对峙", "use": "BGM/过场", "mood": "言语客气、暗藏锋芒", "energy": 3, "loopable": "不可直接循环（结尾未收）", "dur": 180.0, "bpm": 80, "key": "D minor", "genre": "武侠紧张", "instruments": "古琴、大提琴、竖琴、锣", "quality": "C", "group": "TG06-质证对峙", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "2.11", "rms": "-14.61"}, {"id": "06-zhizheng-b", "title": "谎言揭穿", "batch": "第一批", "scene": "质证对峙", "use": "BGM/过场", "mood": "压力逼近揭晓", "energy": 4, "loopable": "不可直接循环（结尾未收）", "dur": 179.4, "bpm": 96, "key": "E minor", "genre": "武侠紧张", "instruments": "琵琶、二胡、鼓", "quality": "C", "group": "TG06-质证对峙", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.72", "rms": "-15.61"}, {"id": "06-zhizheng-c", "title": "无声对峙", "batch": "第一批", "scene": "质证对峙", "use": "BGM/过场", "mood": "对峙、真相", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.3, "bpm": 52, "key": "C minor", "genre": "武侠紧张", "instruments": "古琴、鼓、贝斯", "quality": "B", "group": "TG06-质证对峙", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.42", "rms": "-15.07"}, {"id": "07-zhandou-a", "title": "竹林决斗", "batch": "第一批", "scene": "战斗", "use": "BGM", "mood": "锋利、优雅、致命", "energy": 5, "loopable": "不可直接循环（结尾未收）", "dur": 179.1, "bpm": 132, "key": "D minor", "genre": "武侠战斗", "instruments": "琵琶、二胡、鼓", "quality": "C", "group": "TG07-战斗", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.14", "rms": "-15.65"}, {"id": "07-zhandou-b", "title": "关隘伏击", "batch": "第一批", "scene": "战斗", "use": "BGM", "mood": "突发暴力", "energy": 5, "loopable": "需修剪后循环", "dur": 179.3, "bpm": 120, "key": "E minor", "genre": "武侠战斗", "instruments": "古筝、大提琴、鼓", "quality": "B", "group": "TG07-战斗", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.56", "rms": "-15.18"}, {"id": "07-zhandou-c", "title": "黎明决战", "batch": "第一批", "scene": "战斗", "use": "BGM", "mood": "庄严、命运感", "energy": 5, "loopable": "不可直接循环（结尾未收）", "dur": 179.4, "bpm": 104, "key": "A minor", "genre": "武侠战斗", "instruments": "箫、大提琴、鼓、锣", "quality": "C", "group": "TG07-战斗", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.32", "rms": "-15.38"}, {"id": "08-huiyi-a", "title": "师父回忆", "batch": "第一批", "scene": "回忆与结局", "use": "过场/BGM", "mood": "温柔、感激、失落", "energy": 3, "loopable": "可循环（结尾已收）", "dur": 179.2, "bpm": 62, "key": "F major pentatonic", "genre": "武侠抒情", "instruments": "古琴、大提琴、钢琴", "quality": "B", "group": "TG08-回忆与结局", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.62", "rms": "-15.54"}, {"id": "08-huiyi-b", "title": "案结之后", "batch": "第一批", "scene": "回忆与结局", "use": "过场/BGM", "mood": "安静释然、未了", "energy": 2, "loopable": "需修剪后循环", "dur": 179.3, "bpm": 68, "key": "D major pentatonic", "genre": "武侠抒情", "instruments": "古琴、笛子、木鱼/木块、弦乐", "quality": "B", "group": "TG08-回忆与结局", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.94", "rms": "-15.36"}, {"id": "08-huiyi-c", "title": "春归尾声", "batch": "第一批", "scene": "回忆与结局", "use": "过场/BGM", "mood": "有希望、苦甜", "energy": 3, "loopable": "可循环（结尾已收）", "dur": 179.4, "bpm": 72, "key": "G major pentatonic", "genre": "武侠抒情", "instruments": "古琴、箫、大提琴、中提琴、钢琴", "quality": "B", "group": "TG08-回忆与结局", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "2.19", "rms": "-15.6"}, {"id": "b2-01-liubai-01", "title": "古琴独奏·黎明空院", "batch": "第二批", "scene": "武侠留白实验", "use": "过场/分层", "mood": "克制、留白", "energy": 1, "loopable": "不可直接循环（结尾未收）", "dur": 119.4, "bpm": 52, "key": "D minor", "genre": "武侠独奏", "instruments": "古琴", "quality": "C", "group": "TG09-留白-黎明空院", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.49", "rms": "-15.79"}, {"id": "b2-01-liubai-02", "title": "箫独奏·黎明空院", "batch": "第二批", "scene": "武侠留白实验", "use": "过场/分层", "mood": "克制、留白", "energy": 2, "loopable": "需修剪后循环", "dur": 119.6, "bpm": 52, "key": "D minor", "genre": "武侠独奏", "instruments": "箫、长笛", "quality": "C", "group": "TG09-留白-黎明空院", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.68", "rms": "-15.42"}, {"id": "b2-01-liubai-03", "title": "琵琶独奏·黎明空院", "batch": "第二批", "scene": "武侠留白实验", "use": "过场/分层", "mood": "克制、留白", "energy": 1, "loopable": "需修剪后循环", "dur": 119.1, "bpm": 52, "key": "D minor", "genre": "武侠独奏", "instruments": "琵琶", "quality": "C", "group": "TG09-留白-黎明空院", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.91", "rms": "-15.55"}, {"id": "b2-01-liubai-04", "title": "古琴独奏·夜店孤灯", "batch": "第二批", "scene": "武侠留白实验", "use": "过场/分层", "mood": "克制、留白", "energy": 1, "loopable": "不可直接循环（结尾未收）", "dur": 120.0, "bpm": 56, "key": "A minor", "genre": "武侠独奏", "instruments": "古琴", "quality": "C", "group": "TG10-留白-夜店孤灯", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.6", "rms": "-15.7"}, {"id": "b2-01-liubai-05", "title": "箫独奏·夜店孤灯", "batch": "第二批", "scene": "武侠留白实验", "use": "过场/分层", "mood": "克制、留白", "energy": 1, "loopable": "不可直接循环（结尾未收）", "dur": 120.0, "bpm": 56, "key": "A minor", "genre": "武侠独奏", "instruments": "箫、长笛", "quality": "C", "group": "TG10-留白-夜店孤灯", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-0.68", "rms": "-15.93"}, {"id": "b2-01-liubai-06", "title": "琵琶独奏·夜店孤灯", "batch": "第二批", "scene": "武侠留白实验", "use": "过场/分层", "mood": "克制、留白", "energy": 1, "loopable": "不可直接循环（结尾未收）", "dur": 119.9, "bpm": 56, "key": "A minor", "genre": "武侠独奏", "instruments": "琵琶", "quality": "C", "group": "TG10-留白-夜店孤灯", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.48", "rms": "-15.63"}, {"id": "b2-01-liubai-07", "title": "古琴独奏·寺顶积雪", "batch": "第二批", "scene": "武侠留白实验", "use": "过场/分层", "mood": "克制、留白", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 119.2, "bpm": 50, "key": "C minor", "genre": "武侠独奏", "instruments": "古琴", "quality": "C", "group": "TG11-留白-寺顶积雪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.34", "rms": "-15.29"}, {"id": "b2-01-liubai-08", "title": "箫独奏·寺顶积雪", "batch": "第二批", "scene": "武侠留白实验", "use": "过场/分层", "mood": "克制、留白", "energy": 1, "loopable": "不可直接循环（结尾未收）", "dur": 119.8, "bpm": 50, "key": "C minor", "genre": "武侠独奏", "instruments": "箫、长笛", "quality": "C", "group": "TG11-留白-寺顶积雪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-0.98", "rms": "-16.03"}, {"id": "b2-01-liubai-09", "title": "琵琶独奏·寺顶积雪", "batch": "第二批", "scene": "武侠留白实验", "use": "过场/分层", "mood": "克制、留白", "energy": 1, "loopable": "需修剪后循环", "dur": 119.1, "bpm": 50, "key": "C minor", "genre": "武侠独奏", "instruments": "琵琶", "quality": "C", "group": "TG11-留白-寺顶积雪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.4", "rms": "-15.65"}, {"id": "b2-01-liubai-10", "title": "古琴独奏·剑未出鞘", "batch": "第二批", "scene": "武侠留白实验", "use": "过场/分层", "mood": "克制、留白", "energy": 2, "loopable": "需修剪后循环", "dur": 119.2, "bpm": 58, "key": "E minor", "genre": "武侠独奏", "instruments": "古琴", "quality": "C", "group": "TG12-留白-剑未出鞘", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.65", "rms": "-15.88"}, {"id": "b2-01-liubai-11", "title": "箫独奏·剑未出鞘", "batch": "第二批", "scene": "武侠留白实验", "use": "过场/分层", "mood": "克制、留白", "energy": 1, "loopable": "不可直接循环（结尾未收）", "dur": 120.0, "bpm": 58, "key": "E minor", "genre": "武侠独奏", "instruments": "箫、长笛", "quality": "C", "group": "TG12-留白-剑未出鞘", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-1.96", "rms": "-16.2"}, {"id": "b2-01-liubai-12", "title": "琵琶独奏·剑未出鞘", "batch": "第二批", "scene": "武侠留白实验", "use": "过场/分层", "mood": "克制、留白", "energy": 2, "loopable": "不可直接循环（结尾未收）", "dur": 119.9, "bpm": 58, "key": "E minor", "genre": "武侠独奏", "instruments": "琵琶", "quality": "C", "group": "TG12-留白-剑未出鞘", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "2.0", "rms": "-15.26"}, {"id": "b2-02-dushi-1", "title": "都市夜行·电钢琴", "batch": "第二批", "scene": "都市夜行", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 4, "loopable": "可循环（结尾已收）", "dur": 179.6, "bpm": 92, "key": "A minor", "genre": "都市/Lo-fi", "instruments": "钢琴、电钢琴、鼓、贝斯", "quality": "B", "group": "TG13-都市夜行", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.35", "rms": "-15.7"}, {"id": "b2-02-dushi-2", "title": "都市夜行·电吉他", "batch": "第二批", "scene": "都市夜行", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 3, "loopable": "不可直接循环（结尾未收）", "dur": 179.1, "bpm": 84, "key": "F major", "genre": "都市/Lo-fi", "instruments": "吉他、合成器、鼓", "quality": "B", "group": "TG13-都市夜行", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-0.34", "rms": "-15.49"}, {"id": "b2-02-dushi-3", "title": "都市夜行·Lo-fi钢琴", "batch": "第二批", "scene": "都市夜行", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 5, "loopable": "不可直接循环（结尾未收）", "dur": 179.8, "bpm": 100, "key": "D minor", "genre": "都市/Lo-fi", "instruments": "钢琴、鼓、贝斯", "quality": "C", "group": "TG13-都市夜行", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.6", "rms": "-15.43"}, {"id": "b2-02-dushi-4", "title": "都市夜行·萨克斯", "batch": "第二批", "scene": "都市夜行", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 1, "loopable": "可循环（结尾已收）", "dur": 179.4, "bpm": 76, "key": "C major", "genre": "都市/Lo-fi", "instruments": "Rhodes电钢琴、萨克斯", "quality": "C", "group": "TG13-都市夜行", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-0.24", "rms": "-15.2"}, {"id": "b2-02-kehuan-1", "title": "科幻·模拟合成器琶音", "batch": "第二批", "scene": "科幻空间站", "use": "BGM/分层", "mood": "主题鲜明、情绪克制", "energy": 3, "loopable": "不可直接循环（结尾未收）", "dur": 179.6, "bpm": 72, "key": "E minor", "genre": "科幻氛围", "instruments": "合成器、贝斯", "quality": "C", "group": "TG14-科幻空间站", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.03", "rms": "-14.57"}, {"id": "b2-02-kehuan-2", "title": "科幻·玻璃钟声", "batch": "第二批", "scene": "科幻空间站", "use": "BGM/分层", "mood": "主题鲜明、情绪克制", "energy": 3, "loopable": "需修剪后循环", "dur": 179.6, "bpm": 64, "key": "A minor", "genre": "科幻氛围", "instruments": "合成器、钟", "quality": "B", "group": "TG14-科幻空间站", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.1", "rms": "-14.27"}, {"id": "b2-02-kehuan-3", "title": "科幻·音序合成器", "batch": "第二批", "scene": "科幻空间站", "use": "BGM/分层", "mood": "主题鲜明、情绪克制", "energy": 4, "loopable": "需修剪后循环", "dur": 179.4, "bpm": 88, "key": "D minor", "genre": "科幻氛围", "instruments": "合成器", "quality": "B", "group": "TG14-科幻空间站", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "2.01", "rms": "-14.92"}, {"id": "b2-02-kehuan-4", "title": "科幻·特雷门式独奏", "batch": "第二批", "scene": "科幻空间站", "use": "BGM/分层", "mood": "主题鲜明、情绪克制", "energy": 3, "loopable": "可循环（结尾已收）", "dur": 179.3, "bpm": 60, "key": "C minor", "genre": "科幻氛围", "instruments": "钢琴、合成器、特雷门式合成器", "quality": "B", "group": "TG14-科幻空间站", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.31", "rms": "-15.72"}, {"id": "b2-02-qihuan-1", "title": "奇幻·凯尔特竖琴", "batch": "第二批", "scene": "奇幻森林", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 2, "loopable": "需修剪后循环", "dur": 179.8, "bpm": 84, "key": "G major", "genre": "奇幻民谣", "instruments": "竖琴、鼓、长笛", "quality": "B", "group": "TG15-奇幻森林", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-2.05", "rms": "-16.1"}, {"id": "b2-02-qihuan-2", "title": "奇幻·八音盒", "batch": "第二批", "scene": "奇幻森林", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 3, "loopable": "可循环（结尾已收）", "dur": 179.1, "bpm": 72, "key": "D major", "genre": "奇幻民谣", "instruments": "八音盒、钟琴、弦乐", "quality": "B", "group": "TG15-奇幻森林", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.96", "rms": "-15.58"}, {"id": "b2-02-qihuan-3", "title": "奇幻·民谣小提琴", "batch": "第二批", "scene": "奇幻森林", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 3, "loopable": "需修剪后循环", "dur": 179.2, "bpm": 96, "key": "A major", "genre": "奇幻民谣", "instruments": "民谣小提琴、吉他、框鼓", "quality": "B", "group": "TG15-奇幻森林", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.31", "rms": "-15.66"}, {"id": "b2-02-qihuan-4", "title": "奇幻·大提琴", "batch": "第二批", "scene": "奇幻森林", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.8, "bpm": 66, "key": "E minor", "genre": "奇幻民谣", "instruments": "大提琴、竖琴", "quality": "A", "group": "TG15-奇幻森林", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-1.56", "rms": "-15.43"}, {"id": "b2-02-kongbu-1", "title": "恐怖·走调八音盒", "batch": "第二批", "scene": "恐怖古宅", "use": "BGM/分层", "mood": "主题鲜明、情绪克制", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.4, "bpm": 56, "key": "D minor", "genre": "恐怖氛围", "instruments": "八音盒", "quality": "B", "group": "TG16-恐怖古宅", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "2.59", "rms": "-16.14"}, {"id": "b2-02-kongbu-2", "title": "恐怖·钢琴单音", "batch": "第二批", "scene": "恐怖古宅", "use": "BGM/分层", "mood": "主题鲜明、情绪克制", "energy": 1, "loopable": "需修剪后循环", "dur": 179.7, "bpm": 50, "key": "C minor", "genre": "恐怖氛围", "instruments": "钢琴、贝斯", "quality": "A", "group": "TG16-恐怖古宅", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-2.04", "rms": "-18.09"}, {"id": "b2-02-kongbu-3", "title": "恐怖·预置钢琴", "batch": "第二批", "scene": "恐怖古宅", "use": "BGM/分层", "mood": "主题鲜明、情绪克制", "energy": 3, "loopable": "需修剪后循环", "dur": 179.4, "bpm": 64, "key": "E minor", "genre": "恐怖氛围", "instruments": "钢琴、鼓、颤音琴", "quality": "B", "group": "TG16-恐怖古宅", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.59", "rms": "-16.74"}, {"id": "b2-02-kongbu-4", "title": "恐怖·钟琴渐慢", "batch": "第二批", "scene": "恐怖古宅", "use": "BGM/分层", "mood": "主题鲜明、情绪克制", "energy": 2, "loopable": "不可直接循环（结尾未收）", "dur": 179.1, "bpm": 58, "key": "A minor", "genre": "恐怖氛围", "instruments": "大提琴、钟琴", "quality": "C", "group": "TG16-恐怖古宅", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.69", "rms": "-15.16"}, {"id": "b2-02-xiuxian-1", "title": "休闲·尤克里里", "batch": "第二批", "scene": "休闲农场", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 4, "loopable": "不可直接循环（结尾未收）", "dur": 180.0, "bpm": 104, "key": "C major", "genre": "休闲民谣", "instruments": "尤克里里、沙锤、长笛", "quality": "C", "group": "TG17-休闲农场", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "2.19", "rms": "-15.19"}, {"id": "b2-02-xiuxian-2", "title": "休闲·木吉他口琴", "batch": "第二批", "scene": "休闲农场", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 3, "loopable": "可循环（结尾已收）", "dur": 179.7, "bpm": 96, "key": "G major", "genre": "休闲民谣", "instruments": "吉他、口琴", "quality": "B", "group": "TG17-休闲农场", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.96", "rms": "-15.33"}, {"id": "b2-02-xiuxian-3", "title": "休闲·班卓琴", "batch": "第二批", "scene": "休闲农场", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 3, "loopable": "不可直接循环（结尾未收）", "dur": 179.2, "bpm": 112, "key": "F major", "genre": "休闲民谣", "instruments": "民谣小提琴、班卓琴、拍手", "quality": "C", "group": "TG17-休闲农场", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.58", "rms": "-14.66"}, {"id": "b2-02-xiuxian-4", "title": "休闲·马林巴", "batch": "第二批", "scene": "休闲农场", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 3, "loopable": "不可直接循环（结尾未收）", "dur": 179.7, "bpm": 88, "key": "D major", "genre": "休闲民谣", "instruments": "马林巴、鼓、贝斯", "quality": "C", "group": "TG17-休闲农场", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.88", "rms": "-14.57"}, {"id": "b2-02-saibo-1", "title": "赛博·合成贝斯", "batch": "第二批", "scene": "赛博街道", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 4, "loopable": "不可直接循环（结尾未收）", "dur": 180.0, "bpm": 118, "key": "E minor", "genre": "赛博电子", "instruments": "合成器、鼓、贝斯", "quality": "C", "group": "TG18-赛博街道", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.05", "rms": "-15.93"}, {"id": "b2-02-saibo-2", "title": "赛博·失真合成器", "batch": "第二批", "scene": "赛博街道", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 5, "loopable": "需修剪后循环", "dur": 179.0, "bpm": 124, "key": "A minor", "genre": "赛博电子", "instruments": "合成器", "quality": "A", "group": "TG18-赛博街道", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-1.78", "rms": "-15.12"}, {"id": "b2-02-saibo-3", "title": "赛博·合成波", "batch": "第二批", "scene": "赛博街道", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 5, "loopable": "不可直接循环（结尾未收）", "dur": 179.4, "bpm": 108, "key": "D minor", "genre": "赛博电子", "instruments": "合成器、鼓", "quality": "B", "group": "TG18-赛博街道", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-0.68", "rms": "-15.6"}, {"id": "b2-02-saibo-4", "title": "赛博·高速音序", "batch": "第二批", "scene": "赛博街道", "use": "BGM", "mood": "主题鲜明、情绪克制", "energy": 4, "loopable": "不可直接循环（结尾未收）", "dur": 179.9, "bpm": 132, "key": "F minor", "genre": "赛博电子", "instruments": "贝斯", "quality": "C", "group": "TG18-赛博街道", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-3.02", "rms": "-15.46"}, {"id": "b2-03-fenwei-01", "title": "雨窗", "batch": "第二批", "scene": "氛围与情绪", "use": "BGM/过场", "mood": "安静、旋律传情", "energy": 3, "loopable": "可循环（结尾已收）", "dur": 179.6, "bpm": 66, "key": "F major", "genre": "氛围抒情", "instruments": "大提琴、钢琴", "quality": "B", "group": "TG19-氛围与情绪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.39", "rms": "-15.83"}, {"id": "b2-03-fenwei-02", "title": "夜海", "batch": "第二批", "scene": "氛围与情绪", "use": "BGM/过场", "mood": "安静、旋律传情", "energy": 3, "loopable": "需修剪后循环", "dur": 179.9, "bpm": 60, "key": "D major", "genre": "氛围抒情", "instruments": "中提琴、钢琴", "quality": "B", "group": "TG19-氛围与情绪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.03", "rms": "-15.7"}, {"id": "b2-03-fenwei-03", "title": "雪原", "batch": "第二批", "scene": "氛围与情绪", "use": "BGM/过场", "mood": "安静、旋律传情", "energy": 2, "loopable": "不可直接循环（结尾未收）", "dur": 179.9, "bpm": 58, "key": "C major", "genre": "氛围抒情", "instruments": "小提琴、八音盒", "quality": "B", "group": "TG19-氛围与情绪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-0.63", "rms": "-16.72"}, {"id": "b2-03-fenwei-04", "title": "黎明田野", "batch": "第二批", "scene": "氛围与情绪", "use": "BGM/过场", "mood": "安静、旋律传情", "energy": 2, "loopable": "需修剪后循环", "dur": 179.4, "bpm": 72, "key": "G major", "genre": "氛围抒情", "instruments": "笛子、吉他、长笛", "quality": "B", "group": "TG19-氛围与情绪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.53", "rms": "-15.42"}, {"id": "b2-03-fenwei-05", "title": "深夜电台", "batch": "第二批", "scene": "氛围与情绪", "use": "BGM/过场", "mood": "安静、旋律传情", "energy": 4, "loopable": "可循环（结尾已收）", "dur": 179.1, "bpm": 80, "key": "A minor", "genre": "氛围抒情", "instruments": "Rhodes电钢琴、小号", "quality": "B", "group": "TG19-氛围与情绪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.67", "rms": "-15.05"}, {"id": "b2-03-fenwei-06", "title": "离别车站", "batch": "第二批", "scene": "氛围与情绪", "use": "BGM/过场", "mood": "安静、旋律传情", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.5, "bpm": 76, "key": "E minor", "genre": "氛围抒情", "instruments": "钢琴、口琴、弦乐", "quality": "A", "group": "TG19-氛围与情绪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-1.22", "rms": "-16.26"}, {"id": "b2-03-fenwei-07", "title": "旧书店", "batch": "第二批", "scene": "氛围与情绪", "use": "BGM/过场", "mood": "安静、旋律传情", "energy": 1, "loopable": "不可直接循环（结尾未收）", "dur": 179.2, "bpm": 70, "key": "F major", "genre": "氛围抒情", "instruments": "钢琴、鼓", "quality": "C", "group": "TG19-氛围与情绪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.5", "rms": "-14.72"}, {"id": "b2-03-fenwei-08", "title": "山寺钟", "batch": "第二批", "scene": "氛围与情绪", "use": "BGM/过场", "mood": "安静、旋律传情", "energy": 1, "loopable": "不可直接循环（结尾未收）", "dur": 179.9, "bpm": 54, "key": "D minor", "genre": "氛围抒情", "instruments": "古琴、箫、钟", "quality": "B", "group": "TG19-氛围与情绪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-0.83", "rms": "-15.81"}, {"id": "b2-03-fenwei-09", "title": "夏日黄昏", "batch": "第二批", "scene": "氛围与情绪", "use": "BGM/过场", "mood": "安静、旋律传情", "energy": 4, "loopable": "需修剪后循环", "dur": 179.1, "bpm": 84, "key": "A major", "genre": "氛围抒情", "instruments": "琵琶、吉他", "quality": "B", "group": "TG19-氛围与情绪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "1.38", "rms": "-15.45"}, {"id": "b2-03-fenwei-10", "title": "冬日壁炉", "batch": "第二批", "scene": "氛围与情绪", "use": "BGM/过场", "mood": "安静、旋律传情", "energy": 2, "loopable": "需修剪后循环", "dur": 179.8, "bpm": 68, "key": "C major", "genre": "氛围抒情", "instruments": "大提琴、吉他", "quality": "B", "group": "TG19-氛围与情绪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.31", "rms": "-15.74"}, {"id": "b2-03-fenwei-11", "title": "月下湖", "batch": "第二批", "scene": "氛围与情绪", "use": "BGM/过场", "mood": "安静、旋律传情", "energy": 3, "loopable": "需修剪后循环", "dur": 179.7, "bpm": 62, "key": "G major", "genre": "氛围抒情", "instruments": "竖琴、长笛", "quality": "A", "group": "TG19-氛围与情绪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "-1.42", "rms": "-15.69"}, {"id": "b2-03-fenwei-12", "title": "告别码头", "batch": "第二批", "scene": "氛围与情绪", "use": "BGM/过场", "mood": "安静、旋律传情", "energy": 3, "loopable": "可循环（结尾已收）", "dur": 179.1, "bpm": 64, "key": "A minor", "genre": "氛围抒情", "instruments": "二胡、钢琴", "quality": "B", "group": "TG19-氛围与情绪", "has_abc": false, "has_midi": false, "abc": "无", "midi": "无", "peak": "0.17", "rms": "-16.43"}, {"id": "b3-dongfang-01", "title": "东方诗性 1", "batch": "第三批", "scene": "东方音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环", "dur": 179.0, "bpm": 54, "key": "D minor", "genre": "东方诗性", "instruments": "guqin, xiao flute and xun clay ocarina", "quality": "A", "group": "东方音乐", "has_abc": true, "has_midi": true, "abc": "b3-dongfang-01.abc", "midi": "b3-dongfang-01.mid", "peak": "-0.5", "rms": "-17.86"}, {"id": "b3-dongfang-02", "title": "东方诗性 2", "batch": "第三批", "scene": "东方音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪", "dur": 179.9, "bpm": 54, "key": "D minor", "genre": "东方诗性", "instruments": "guqin, xiao flute and xun clay ocarina", "quality": "A", "group": "东方音乐", "has_abc": true, "has_midi": true, "abc": "b3-dongfang-02.abc", "midi": "b3-dongfang-02.mid", "peak": "-2.3", "rms": "-18.27"}, {"id": "b3-dongfang-03", "title": "日本雅乐 1", "batch": "第三批", "scene": "东方音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 1, "loopable": "需修剪", "dur": 179.6, "bpm": 48, "key": "C major", "genre": "日本雅乐", "instruments": "sho mouth organ sustained chords, koto, shakuhachi", "quality": "A", "group": "东方音乐", "has_abc": true, "has_midi": true, "abc": "b3-dongfang-03.abc", "midi": "b3-dongfang-03.mid", "peak": "-2.4", "rms": "-17.68"}, {"id": "b3-dongfang-04", "title": "日本雅乐 2", "batch": "第三批", "scene": "东方音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪", "dur": 179.7, "bpm": 48, "key": "C major", "genre": "日本雅乐", "instruments": "sho mouth organ sustained chords, koto, shakuhachi", "quality": "A", "group": "东方音乐", "has_abc": true, "has_midi": true, "abc": "b3-dongfang-04.abc", "midi": "b3-dongfang-04.mid", "peak": "-1.8", "rms": "-17.78"}, {"id": "b3-dongfang-05", "title": "日本民谣 1", "batch": "第三批", "scene": "东方音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "可循环", "dur": 179.1, "bpm": 112, "key": "D major", "genre": "日本民谣", "instruments": "shamisen, shinobue flute, taiko drum", "quality": "A", "group": "东方音乐", "has_abc": true, "has_midi": true, "abc": "b3-dongfang-05.abc", "midi": "b3-dongfang-05.mid", "peak": "-1.4", "rms": "-18.16"}, {"id": "b3-dongfang-06", "title": "日本民谣 2", "batch": "第三批", "scene": "东方音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "需修剪", "dur": 179.9, "bpm": 112, "key": "D major", "genre": "日本民谣", "instruments": "shamisen, shinobue flute, taiko drum", "quality": "B", "group": "东方音乐", "has_abc": true, "has_midi": true, "abc": "b3-dongfang-06.abc", "midi": "b3-dongfang-06.mid", "peak": "-4.8", "rms": "-18.46"}, {"id": "b3-dongfang-07", "title": "琉球音乐 1", "batch": "第三批", "scene": "东方音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "不可直接循环", "dur": 179.3, "bpm": 118, "key": "C major", "genre": "琉球音乐", "instruments": "sanshin lute, taiko, finger whistles absent, hand percussion", "quality": "B", "group": "东方音乐", "has_abc": true, "has_midi": true, "abc": "b3-dongfang-07.abc", "midi": "b3-dongfang-07.mid", "peak": "-1.4", "rms": "-18.02"}, {"id": "b3-dongfang-08", "title": "琉球音乐 2", "batch": "第三批", "scene": "东方音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "不可直接循环", "dur": 179.4, "bpm": 118, "key": "C major", "genre": "琉球音乐", "instruments": "sanshin lute, taiko, finger whistles absent, hand percussion", "quality": "B", "group": "东方音乐", "has_abc": true, "has_midi": true, "abc": "b3-dongfang-08.abc", "midi": "b3-dongfang-08.mid", "peak": "-3.3", "rms": "-17.59"}, {"id": "b3-dongfang-09", "title": "新中式器乐 1", "batch": "第三批", "scene": "东方音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "不可直接循环", "dur": 179.6, "bpm": 84, "key": "G major", "genre": "新中式器乐", "instruments": "erhu and pipa with modern string ensemble", "quality": "B", "group": "东方音乐", "has_abc": true, "has_midi": true, "abc": "b3-dongfang-09.abc", "midi": "b3-dongfang-09.mid", "peak": "-2.8", "rms": "-18.08"}, {"id": "b3-dongfang-10", "title": "新中式器乐 2", "batch": "第三批", "scene": "东方音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "可循环", "dur": 179.8, "bpm": 84, "key": "G major", "genre": "新中式器乐", "instruments": "erhu and pipa with modern string ensemble", "quality": "A", "group": "东方音乐", "has_abc": true, "has_midi": true, "abc": "b3-dongfang-10.abc", "midi": "b3-dongfang-10.mid", "peak": "-1.0", "rms": "-18.23"}, {"id": "b3-xiandai-11", "title": "后古典 1", "batch": "第三批", "scene": "现代器乐", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "不可直接循环", "dur": 179.8, "bpm": 72, "key": "A minor", "genre": "后古典", "instruments": "felt piano, cello, violin", "quality": "B", "group": "现代器乐", "has_abc": true, "has_midi": true, "abc": "b3-xiandai-11.abc", "midi": "b3-xiandai-11.mid", "peak": "-1.2", "rms": "-17.88"}, {"id": "b3-xiandai-12", "title": "后古典 2", "batch": "第三批", "scene": "现代器乐", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "需修剪", "dur": 179.3, "bpm": 72, "key": "A minor", "genre": "后古典", "instruments": "felt piano, cello, violin", "quality": "A", "group": "现代器乐", "has_abc": true, "has_midi": true, "abc": "b3-xiandai-12.abc", "midi": "b3-xiandai-12.mid", "peak": "-1.5", "rms": "-17.84"}, {"id": "b3-xiandai-13", "title": "新世纪音乐 1", "batch": "第三批", "scene": "现代器乐", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "需修剪", "dur": 179.9, "bpm": 64, "key": "F major", "genre": "新世纪音乐", "instruments": "piano, warm strings, wooden flute", "quality": "A", "group": "现代器乐", "has_abc": true, "has_midi": true, "abc": "b3-xiandai-13.abc", "midi": "b3-xiandai-13.mid", "peak": "-2.8", "rms": "-18.35"}, {"id": "b3-xiandai-14", "title": "新世纪音乐 2", "batch": "第三批", "scene": "现代器乐", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "可循环", "dur": 179.8, "bpm": 64, "key": "F major", "genre": "新世纪音乐", "instruments": "piano, warm strings, wooden flute", "quality": "A", "group": "现代器乐", "has_abc": true, "has_midi": true, "abc": "b3-xiandai-14.abc", "midi": "b3-xiandai-14.mid", "peak": "-0.6", "rms": "-18.28"}, {"id": "b3-xiandai-15", "title": "Cinematic 1", "batch": "第三批", "scene": "现代器乐", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "可循环", "dur": 179.8, "bpm": 92, "key": "D minor", "genre": "Cinematic", "instruments": "symphony orchestra, brass, cinematic percussion", "quality": "A", "group": "现代器乐", "has_abc": true, "has_midi": true, "abc": "b3-xiandai-15.abc", "midi": "b3-xiandai-15.mid", "peak": "-3.7", "rms": "-17.43"}, {"id": "b3-xiandai-16", "title": "Cinematic 2", "batch": "第三批", "scene": "现代器乐", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "不可直接循环", "dur": 179.1, "bpm": 92, "key": "D minor", "genre": "Cinematic", "instruments": "symphony orchestra, brass, cinematic percussion", "quality": "B", "group": "现代器乐", "has_abc": true, "has_midi": true, "abc": "b3-xiandai-16.abc", "midi": "b3-xiandai-16.mid", "peak": "-2.6", "rms": "-16.96"}, {"id": "b3-xiandai-17", "title": "极简主义 1", "batch": "第三批", "scene": "现代器乐", "use": "BGM/过场", "mood": "见prompt", "energy": 5, "loopable": "需修剪", "dur": 179.2, "bpm": 104, "key": "C major", "genre": "极简主义", "instruments": "piano, marimba, string quartet", "quality": "A", "group": "现代器乐", "has_abc": true, "has_midi": true, "abc": "b3-xiandai-17.abc", "midi": "b3-xiandai-17.mid", "peak": "-1.1", "rms": "-17.7"}, {"id": "b3-xiandai-18", "title": "极简主义 2", "batch": "第三批", "scene": "现代器乐", "use": "BGM/过场", "mood": "见prompt", "energy": 5, "loopable": "可循环", "dur": 179.3, "bpm": 104, "key": "C major", "genre": "极简主义", "instruments": "piano, marimba, string quartet", "quality": "A", "group": "现代器乐", "has_abc": true, "has_midi": true, "abc": "b3-xiandai-18.abc", "midi": "b3-xiandai-18.mid", "peak": "-0.5", "rms": "-18.0"}, {"id": "b3-xiandai-19", "title": "爵士融合 1", "batch": "第三批", "scene": "现代器乐", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪", "dur": 179.5, "bpm": 96, "key": "F major", "genre": "爵士融合", "instruments": "electric piano, saxophone, double bass, brushed drums", "quality": "B", "group": "现代器乐", "has_abc": true, "has_midi": true, "abc": "b3-xiandai-19.abc", "midi": "b3-xiandai-19.mid", "peak": "-2.1", "rms": "-17.69"}, {"id": "b3-xiandai-20", "title": "爵士融合 2", "batch": "第三批", "scene": "现代器乐", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪", "dur": 179.6, "bpm": 96, "key": "F major", "genre": "爵士融合", "instruments": "electric piano, saxophone, double bass, brushed drums", "quality": "B", "group": "现代器乐", "has_abc": true, "has_midi": true, "abc": "b3-xiandai-20.abc", "midi": "b3-xiandai-20.mid", "peak": "-1.0", "rms": "-17.83"}, {"id": "b3-riben-21", "title": "昭和歌谣 1", "batch": "第三批", "scene": "日本流行文化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环", "dur": 179.4, "bpm": 76, "key": "F major", "genre": "昭和歌谣", "instruments": "piano, saxophone, lush strings", "quality": "A", "group": "日本流行文化", "has_abc": true, "has_midi": true, "abc": "b3-riben-21.abc", "midi": "b3-riben-21.mid", "peak": "-0.5", "rms": "-17.56"}, {"id": "b3-riben-22", "title": "昭和歌谣 2", "batch": "第三批", "scene": "日本流行文化", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "可循环", "dur": 175.0, "bpm": 76, "key": "F major", "genre": "昭和歌谣", "instruments": "piano, saxophone, lush strings", "quality": "B", "group": "日本流行文化", "has_abc": true, "has_midi": true, "abc": "b3-riben-22.abc", "midi": "b3-riben-22.mid", "peak": "-0.2", "rms": "-18.28"}, {"id": "b3-riben-23", "title": "City Pop 1", "batch": "第三批", "scene": "日本流行文化", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "不可直接循环", "dur": 180.0, "bpm": 112, "key": "E major", "genre": "City Pop", "instruments": "Rhodes piano, funk guitar, analog synthesizer, slap bass", "quality": "C", "group": "日本流行文化", "has_abc": true, "has_midi": true, "abc": "b3-riben-23.abc", "midi": "b3-riben-23.mid", "peak": "-1.0", "rms": "-17.8"}, {"id": "b3-riben-24", "title": "City Pop 2", "batch": "第三批", "scene": "日本流行文化", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "需修剪", "dur": 179.2, "bpm": 112, "key": "E major", "genre": "City Pop", "instruments": "Rhodes piano, funk guitar, analog synthesizer, slap bass", "quality": "B", "group": "日本流行文化", "has_abc": true, "has_midi": true, "abc": "b3-riben-24.abc", "midi": "b3-riben-24.mid", "peak": "-1.2", "rms": "-17.74"}, {"id": "b3-riben-25", "title": "日式游戏配乐 1", "batch": "第三批", "scene": "日本流行文化", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "不可直接循环", "dur": 179.1, "bpm": 116, "key": "C major", "genre": "日式游戏配乐", "instruments": "orchestra, woodwinds, glockenspiel", "quality": "C", "group": "日本流行文化", "has_abc": true, "has_midi": true, "abc": "b3-riben-25.abc", "midi": "b3-riben-25.mid", "peak": "-2.05", "rms": "-17.85"}, {"id": "b3-riben-26", "title": "日式游戏配乐 2", "batch": "第三批", "scene": "日本流行文化", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "需修剪", "dur": 174.8, "bpm": 116, "key": "C major", "genre": "日式游戏配乐", "instruments": "orchestra, woodwinds, glockenspiel", "quality": "A", "group": "日本流行文化", "has_abc": true, "has_midi": true, "abc": "b3-riben-26.abc", "midi": "b3-riben-26.mid", "peak": "-2.19", "rms": "-17.68"}, {"id": "b3-riben-27", "title": "日式电影配乐 1", "batch": "第三批", "scene": "日本流行文化", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "需修剪", "dur": 179.2, "bpm": 62, "key": "A minor", "genre": "日式电影配乐", "instruments": "solo piano, strings, subtle ambient textures", "quality": "B", "group": "日本流行文化", "has_abc": true, "has_midi": true, "abc": "b3-riben-27.abc", "midi": "b3-riben-27.mid", "peak": "-0.04", "rms": "-18.63"}, {"id": "b3-riben-28", "title": "日式电影配乐 2", "batch": "第三批", "scene": "日本流行文化", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "可循环", "dur": 179.1, "bpm": 62, "key": "A minor", "genre": "日式电影配乐", "instruments": "solo piano, strings, subtle ambient textures", "quality": "A", "group": "日本流行文化", "has_abc": true, "has_midi": true, "abc": "b3-riben-28.abc", "midi": "b3-riben-28.mid", "peak": "-0.79", "rms": "-18.1"}, {"id": "b3-riben-29", "title": "日本Ambient 1", "batch": "第三批", "scene": "日本流行文化", "use": "BGM/过场", "mood": "见prompt", "energy": 1, "loopable": "可循环", "dur": 179.8, "bpm": 56, "key": "G major", "genre": "日本Ambient", "instruments": "soft synthesizer pads, sparse piano, environmental samples", "quality": "B", "group": "日本流行文化", "has_abc": true, "has_midi": true, "abc": "b3-riben-29.abc", "midi": "b3-riben-29.mid", "peak": "-0.29", "rms": "-17.62"}, {"id": "b3-riben-30", "title": "日本Ambient 2", "batch": "第三批", "scene": "日本流行文化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪", "dur": 179.9, "bpm": 56, "key": "G major", "genre": "日本Ambient", "instruments": "soft synthesizer pads, sparse piano, environmental samples", "quality": "A", "group": "日本流行文化", "has_abc": true, "has_midi": true, "abc": "b3-riben-30.abc", "midi": "b3-riben-30.mid", "peak": "-0.91", "rms": "-17.27"}, {"id": "b3-dianzi-31", "title": "Organic Electronic 1", "batch": "第三批", "scene": "电子音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "可循环", "dur": 179.2, "bpm": 84, "key": "D minor", "genre": "Organic Electronic", "instruments": "warm synthesizer, nature samples, soft electronic percussion", "quality": "A", "group": "电子音乐", "has_abc": true, "has_midi": true, "abc": "b3-dianzi-31.abc", "midi": "b3-dianzi-31.mid", "peak": "-0.96", "rms": "-17.17"}, {"id": "b3-dianzi-32", "title": "Organic Electronic 2", "batch": "第三批", "scene": "电子音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "可循环", "dur": 179.2, "bpm": 84, "key": "D minor", "genre": "Organic Electronic", "instruments": "warm synthesizer, nature samples, soft electronic percussion", "quality": "A", "group": "电子音乐", "has_abc": true, "has_midi": true, "abc": "b3-dianzi-32.abc", "midi": "b3-dianzi-32.mid", "peak": "-1.74", "rms": "-17.75"}, {"id": "b3-dianzi-33", "title": "Ambient 1", "batch": "第三批", "scene": "电子音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环", "dur": 179.3, "bpm": 54, "key": "C major", "genre": "Ambient", "instruments": "long synth pads, granular synthesis textures", "quality": "A", "group": "电子音乐", "has_abc": true, "has_midi": true, "abc": "b3-dianzi-33.abc", "midi": "b3-dianzi-33.mid", "peak": "-0.98", "rms": "-16.23"}, {"id": "b3-dianzi-34", "title": "Ambient 2", "batch": "第三批", "scene": "电子音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪", "dur": 179.5, "bpm": 54, "key": "C major", "genre": "Ambient", "instruments": "long synth pads, granular synthesis textures", "quality": "A", "group": "电子音乐", "has_abc": true, "has_midi": true, "abc": "b3-dianzi-34.abc", "midi": "b3-dianzi-34.mid", "peak": "-1.17", "rms": "-16.66"}, {"id": "b3-dianzi-35", "title": "Dark Ambient 1", "batch": "第三批", "scene": "电子音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪", "dur": 174.8, "bpm": 58, "key": "C minor", "genre": "Dark Ambient", "instruments": "sub bass drones, noise textures, low strings", "quality": "A", "group": "电子音乐", "has_abc": true, "has_midi": true, "abc": "b3-dianzi-35.abc", "midi": "b3-dianzi-35.mid", "peak": "-1.18", "rms": "-15.82"}, {"id": "b3-dianzi-36", "title": "Dark Ambient 2", "batch": "第三批", "scene": "电子音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环", "dur": 179.9, "bpm": 58, "key": "C minor", "genre": "Dark Ambient", "instruments": "sub bass drones, noise textures, low strings", "quality": "A", "group": "电子音乐", "has_abc": true, "has_midi": true, "abc": "b3-dianzi-36.abc", "midi": "b3-dianzi-36.mid", "peak": "-0.95", "rms": "-15.0"}, {"id": "b3-dianzi-37", "title": "Downtempo 1", "batch": "第三批", "scene": "电子音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "可循环", "dur": 179.8, "bpm": 92, "key": "A minor", "genre": "Downtempo", "instruments": "electronic drums, deep bass, mellow synthesizer chords", "quality": "A", "group": "电子音乐", "has_abc": true, "has_midi": true, "abc": "b3-dianzi-37.abc", "midi": "b3-dianzi-37.mid", "peak": "-0.83", "rms": "-17.44"}, {"id": "b3-dianzi-38", "title": "Downtempo 2", "batch": "第三批", "scene": "电子音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "不可直接循环", "dur": 174.8, "bpm": 92, "key": "A minor", "genre": "Downtempo", "instruments": "electronic drums, deep bass, mellow synthesizer chords", "quality": "B", "group": "电子音乐", "has_abc": true, "has_midi": true, "abc": "b3-dianzi-38.abc", "midi": "b3-dianzi-38.mid", "peak": "-1.22", "rms": "-16.14"}, {"id": "b3-dianzi-39", "title": "IDM 1", "batch": "第三批", "scene": "电子音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 5, "loopable": "需修剪", "dur": 179.0, "bpm": 108, "key": "E minor", "genre": "IDM", "instruments": "granular synthesizer, glitch electronic percussion", "quality": "B", "group": "电子音乐", "has_abc": true, "has_midi": true, "abc": "b3-dianzi-39.abc", "midi": "b3-dianzi-39.mid", "peak": "-0.25", "rms": "-16.54"}, {"id": "b3-dianzi-40", "title": "IDM 2", "batch": "第三批", "scene": "电子音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 5, "loopable": "可循环", "dur": 174.7, "bpm": 108, "key": "E minor", "genre": "IDM", "instruments": "granular synthesizer, glitch electronic percussion", "quality": "A", "group": "电子音乐", "has_abc": true, "has_midi": true, "abc": "b3-dianzi-40.abc", "midi": "b3-dianzi-40.mid", "peak": "-0.81", "rms": "-15.98"}, {"id": "b3-shiyan-41", "title": "声音景观 1", "batch": "第三批", "scene": "实验音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环", "dur": 179.2, "bpm": 52, "key": "D minor", "genre": "声音景观", "instruments": "environmental recordings, synthesizer drones", "quality": "A", "group": "实验音乐", "has_abc": true, "has_midi": true, "abc": "b3-shiyan-41.abc", "midi": "b3-shiyan-41.mid", "peak": "-0.71", "rms": "-16.91"}, {"id": "b3-shiyan-42", "title": "声音景观 2", "batch": "第三批", "scene": "实验音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪", "dur": 179.1, "bpm": 52, "key": "D minor", "genre": "声音景观", "instruments": "environmental recordings, synthesizer drones", "quality": "A", "group": "实验音乐", "has_abc": true, "has_midi": true, "abc": "b3-shiyan-42.abc", "midi": "b3-shiyan-42.mid", "peak": "-1.37", "rms": "-17.48"}, {"id": "b3-shiyan-43", "title": "机械音乐 1", "batch": "第三批", "scene": "实验音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 5, "loopable": "不可直接循环", "dur": 174.7, "bpm": 100, "key": "E minor", "genre": "机械音乐", "instruments": "metallic percussion, mechanical pulses, prepared piano", "quality": "B", "group": "实验音乐", "has_abc": true, "has_midi": true, "abc": "b3-shiyan-43.abc", "midi": "b3-shiyan-43.mid", "peak": "-0.59", "rms": "-16.05"}, {"id": "b3-shiyan-44", "title": "机械音乐 2", "batch": "第三批", "scene": "实验音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 5, "loopable": "不可直接循环", "dur": 179.9, "bpm": 100, "key": "E minor", "genre": "机械音乐", "instruments": "metallic percussion, mechanical pulses, prepared piano", "quality": "B", "group": "实验音乐", "has_abc": true, "has_midi": true, "abc": "b3-shiyan-44.abc", "midi": "b3-shiyan-44.mid", "peak": "-1.5", "rms": "-17.22"}, {"id": "b3-shiyan-45", "title": "非对称音乐 1", "batch": "第三批", "scene": "实验音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "可循环", "dur": 179.9, "bpm": 90, "key": "A minor", "genre": "非对称音乐", "instruments": "piano, strings, percussion", "quality": "B", "group": "实验音乐", "has_abc": true, "has_midi": true, "abc": "b3-shiyan-45.abc", "midi": "b3-shiyan-45.mid", "peak": "-0.2", "rms": "-18.69"}, {"id": "b3-shiyan-46", "title": "非对称音乐 2", "batch": "第三批", "scene": "实验音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "可循环", "dur": 169.9, "bpm": 90, "key": "A minor", "genre": "非对称音乐", "instruments": "piano, strings, percussion", "quality": "A", "group": "实验音乐", "has_abc": true, "has_midi": true, "abc": "b3-shiyan-46.abc", "midi": "b3-shiyan-46.mid", "peak": "-0.54", "rms": "-17.5"}, {"id": "b3-shiyan-47", "title": "混合音色 1", "batch": "第三批", "scene": "实验音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "可循环", "dur": 178.4, "bpm": 60, "key": "D minor", "genre": "混合音色", "instruments": "guqin and shakuhachi with electronic processing and granular textures", "quality": "A", "group": "实验音乐", "has_abc": true, "has_midi": true, "abc": "b3-shiyan-47.abc", "midi": "b3-shiyan-47.mid", "peak": "-1.28", "rms": "-17.82"}, {"id": "b3-shiyan-48", "title": "混合音色 2", "batch": "第三批", "scene": "实验音乐", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "不可直接循环", "dur": 179.4, "bpm": 60, "key": "D minor", "genre": "混合音色", "instruments": "guqin and shakuhachi with electronic processing and granular textures", "quality": "C", "group": "实验音乐", "has_abc": true, "has_midi": true, "abc": "b3-shiyan-48.abc", "midi": "b3-shiyan-48.mid", "peak": "-0.26", "rms": "-17.68"}, {"id": "b4-shiyan2-01", "title": "声音景观·雨林 1", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.2, "bpm": 54, "key": "D major", "genre": "声音景观·雨林", "instruments": "environmental rainforest recordings, distant bird calls as texture, soft synth drone", "quality": "B", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-01.abc", "midi": "b4-shiyan2-01.mid", "peak": "-0.25", "rms": "-17.64"}, {"id": "b4-shiyan2-02", "title": "声音景观·雨林 2", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪后循环", "dur": 179.8, "bpm": 54, "key": "D major", "genre": "声音景观·雨林", "instruments": "environmental rainforest recordings, distant bird calls as texture, soft synth drone", "quality": "B", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-02.abc", "midi": "b4-shiyan2-02.mid", "peak": "-0.19", "rms": "-17.64"}, {"id": "b4-shiyan2-03", "title": "声音景观·废墟 1", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 180.0, "bpm": 50, "key": "C minor", "genre": "声音景观·废墟", "instruments": "wind through ruins, distant metal resonance, sparse piano single notes", "quality": "B", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-03.abc", "midi": "b4-shiyan2-03.mid", "peak": "-0.0", "rms": "-18.26"}, {"id": "b4-shiyan2-04", "title": "声音景观·废墟 2", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪后循环", "dur": 179.1, "bpm": 50, "key": "C minor", "genre": "声音景观·废墟", "instruments": "wind through ruins, distant metal resonance, sparse piano single notes", "quality": "A", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-04.abc", "midi": "b4-shiyan2-04.mid", "peak": "-1.5", "rms": "-18.5"}, {"id": "b4-shiyan2-05", "title": "机械音乐·钟表 1", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 5, "loopable": "不可直接循环（结尾未收）", "dur": 179.4, "bpm": 96, "key": "A minor", "genre": "机械音乐·钟表", "instruments": "clockwork ticks, music box mechanism, metallic pulses", "quality": "C", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-05.abc", "midi": "b4-shiyan2-05.mid", "peak": "-0.3", "rms": "-17.29"}, {"id": "b4-shiyan2-06", "title": "机械音乐·钟表 2", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 5, "loopable": "需修剪后循环", "dur": 179.0, "bpm": 96, "key": "A minor", "genre": "机械音乐·钟表", "instruments": "clockwork ticks, music box mechanism, metallic pulses", "quality": "B", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-06.abc", "midi": "b4-shiyan2-06.mid", "peak": "-0.14", "rms": "-17.73"}, {"id": "b4-shiyan2-07", "title": "机械音乐·工厂 1", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "不可直接循环（结尾未收）", "dur": 179.9, "bpm": 112, "key": "E minor", "genre": "机械音乐·工厂", "instruments": "industrial metal percussion, rhythmic machine loops, low synth pulse", "quality": "C", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-07.abc", "midi": "b4-shiyan2-07.mid", "peak": "-0.29", "rms": "-18.95"}, {"id": "b4-shiyan2-08", "title": "机械音乐·工厂 2", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "不可直接循环（结尾未收）", "dur": 175.2, "bpm": 112, "key": "E minor", "genre": "机械音乐·工厂", "instruments": "industrial metal percussion, rhythmic machine loops, low synth pulse", "quality": "B", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-08.abc", "midi": "b4-shiyan2-08.mid", "peak": "-0.35", "rms": "-16.57"}, {"id": "b4-shiyan2-09", "title": "非对称·7/8 1", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "需修剪后循环", "dur": 180.0, "bpm": 92, "key": "D minor", "genre": "非对称·7/8", "instruments": "piano, strings, frame drum", "quality": "A", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-09.abc", "midi": "b4-shiyan2-09.mid", "peak": "-1.3", "rms": "-18.58"}, {"id": "b4-shiyan2-10", "title": "非对称·7/8 2", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "需修剪后循环", "dur": 179.6, "bpm": 92, "key": "D minor", "genre": "非对称·7/8", "instruments": "piano, strings, frame drum", "quality": "A", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-10.abc", "midi": "b4-shiyan2-10.mid", "peak": "-1.82", "rms": "-18.64"}, {"id": "b4-shiyan2-11", "title": "非对称·5/4爵士 1", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "需修剪后循环", "dur": 179.1, "bpm": 100, "key": "F major", "genre": "非对称·5/4爵士", "instruments": "electric piano, double bass, brushed drums", "quality": "B", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-11.abc", "midi": "b4-shiyan2-11.mid", "peak": "-0.88", "rms": "-17.81"}, {"id": "b4-shiyan2-12", "title": "非对称·5/4爵士 2", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 5, "loopable": "需修剪后循环", "dur": 174.7, "bpm": 100, "key": "F major", "genre": "非对称·5/4爵士", "instruments": "electric piano, double bass, brushed drums", "quality": "A", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-12.abc", "midi": "b4-shiyan2-12.mid", "peak": "-3.54", "rms": "-17.42"}, {"id": "b4-shiyan2-13", "title": "混合音色·古琴电子 1", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪后循环", "dur": 179.9, "bpm": 58, "key": "D minor", "genre": "混合音色·古琴电子", "instruments": "guqin with granular electronic processing, sub bass", "quality": "A", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-13.abc", "midi": "b4-shiyan2-13.mid", "peak": "-1.26", "rms": "-17.5"}, {"id": "b4-shiyan2-14", "title": "混合音色·古琴电子 2", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪后循环", "dur": 180.0, "bpm": 58, "key": "D minor", "genre": "混合音色·古琴电子", "instruments": "guqin with granular electronic processing, sub bass", "quality": "A", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-14.abc", "midi": "b4-shiyan2-14.mid", "peak": "-0.45", "rms": "-17.07"}, {"id": "b4-shiyan2-15", "title": "混合音色·尺八氛围 1", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.6, "bpm": 52, "key": "G major", "genre": "混合音色·尺八氛围", "instruments": "shakuhachi breath tones with ambient synth pads", "quality": "A", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-15.abc", "midi": "b4-shiyan2-15.mid", "peak": "-0.43", "rms": "-19.06"}, {"id": "b4-shiyan2-16", "title": "混合音色·尺八氛围 2", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.1, "bpm": 52, "key": "G major", "genre": "混合音色·尺八氛围", "instruments": "shakuhachi breath tones with ambient synth pads", "quality": "A", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-16.abc", "midi": "b4-shiyan2-16.mid", "peak": "-0.41", "rms": "-16.49"}, {"id": "b4-shiyan2-17", "title": "微分音探索 1", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.0, "bpm": 56, "key": "A minor", "genre": "微分音探索", "instruments": "detuned strings, microtonal piano clusters, bowed vibraphone", "quality": "A", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-17.abc", "midi": "b4-shiyan2-17.mid", "peak": "-0.83", "rms": "-20.65"}, {"id": "b4-shiyan2-18", "title": "微分音探索 2", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "不可直接循环（结尾未收）", "dur": 179.2, "bpm": 56, "key": "A minor", "genre": "微分音探索", "instruments": "detuned strings, microtonal piano clusters, bowed vibraphone", "quality": "C", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-18.abc", "midi": "b4-shiyan2-18.mid", "peak": "-0.25", "rms": "-18.31"}, {"id": "b4-shiyan2-19", "title": "具体音乐 1", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "可循环（结尾已收）", "dur": 180.0, "bpm": 72, "key": "C major", "genre": "具体音乐", "instruments": "tape loops, reversed piano, found sounds collage", "quality": "A", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-19.abc", "midi": "b4-shiyan2-19.mid", "peak": "-0.94", "rms": "-18.28"}, {"id": "b4-shiyan2-20", "title": "具体音乐 2", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "不可直接循环（结尾未收）", "dur": 174.7, "bpm": 72, "key": "C major", "genre": "具体音乐", "instruments": "tape loops, reversed piano, found sounds collage", "quality": "C", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-20.abc", "midi": "b4-shiyan2-20.mid", "peak": "-0.3", "rms": "-18.13"}, {"id": "b4-shiyan2-21", "title": "仪式性 1", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.4, "bpm": 54, "key": "D minor", "genre": "仪式性", "instruments": "deep gong, chanting-like low strings without voices, frame drum heartbeat", "quality": "A", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-21.abc", "midi": "b4-shiyan2-21.mid", "peak": "-0.49", "rms": "-17.24"}, {"id": "b4-shiyan2-22", "title": "仪式性 2", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.2, "bpm": 54, "key": "D minor", "genre": "仪式性", "instruments": "deep gong, chanting-like low strings without voices, frame drum heartbeat", "quality": "A", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-22.abc", "midi": "b4-shiyan2-22.mid", "peak": "-1.86", "rms": "-17.89"}, {"id": "b4-shiyan2-23", "title": "空间音乐 1", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 178.3, "bpm": 54, "key": "F major", "genre": "空间音乐", "instruments": "vast reverb piano, slow synth swells, distant bells", "quality": "A", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-23.abc", "midi": "b4-shiyan2-23.mid", "peak": "-0.56", "rms": "-17.89"}, {"id": "b4-shiyan2-24", "title": "空间音乐 2", "batch": "第四批", "scene": "实验音乐深化", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.2, "bpm": 54, "key": "F major", "genre": "空间音乐", "instruments": "vast reverb piano, slow synth swells, distant bells", "quality": "B", "group": "实验音乐深化", "has_abc": true, "has_midi": true, "abc": "b4-shiyan2-24.abc", "midi": "b4-shiyan2-24.mid", "peak": "-0.26", "rms": "-18.26"}, {"id": "b4-linjin-25", "title": "Dark Ambient·深海 1", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪后循环", "dur": 179.3, "bpm": 56, "key": "C minor", "genre": "Dark Ambient·深海", "instruments": "sub bass drones, underwater noise textures, slow sonar-like pulses", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-25.abc", "midi": "b4-linjin-25.mid", "peak": "-0.71", "rms": "-15.9"}, {"id": "b4-linjin-26", "title": "Dark Ambient·深海 2", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "不可直接循环（结尾未收）", "dur": 179.0, "bpm": 56, "key": "C minor", "genre": "Dark Ambient·深海", "instruments": "sub bass drones, underwater noise textures, slow sonar-like pulses", "quality": "B", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-26.abc", "midi": "b4-linjin-26.mid", "peak": "-0.36", "rms": "-15.62"}, {"id": "b4-linjin-27", "title": "Ambient·颗粒 1", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.1, "bpm": 58, "key": "G major", "genre": "Ambient·颗粒", "instruments": "granular synthesis clouds, soft piano fragments", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-27.abc", "midi": "b4-linjin-27.mid", "peak": "-1.91", "rms": "-17.49"}, {"id": "b4-linjin-28", "title": "Ambient·颗粒 2", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "可循环（结尾已收）", "dur": 179.8, "bpm": 58, "key": "G major", "genre": "Ambient·颗粒", "instruments": "granular synthesis clouds, soft piano fragments", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-28.abc", "midi": "b4-linjin-28.mid", "peak": "-0.38", "rms": "-18.14"}, {"id": "b4-linjin-29", "title": "IDM·碎拍 1", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "需修剪后循环", "dur": 175.3, "bpm": 116, "key": "E minor", "genre": "IDM·碎拍", "instruments": "glitch percussion, fragmented synth melodies", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-29.abc", "midi": "b4-linjin-29.mid", "peak": "-1.12", "rms": "-17.55"}, {"id": "b4-linjin-30", "title": "IDM·碎拍 2", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 5, "loopable": "不可直接循环（结尾未收）", "dur": 179.6, "bpm": 116, "key": "E minor", "genre": "IDM·碎拍", "instruments": "glitch percussion, fragmented synth melodies", "quality": "B", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-30.abc", "midi": "b4-linjin-30.mid", "peak": "-1.02", "rms": "-15.51"}, {"id": "b4-linjin-31", "title": "Organic·森林电子 1", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "需修剪后循环", "dur": 179.5, "bpm": 86, "key": "D major", "genre": "Organic·森林电子", "instruments": "nature samples, warm synth, soft downtempo drums", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-31.abc", "midi": "b4-linjin-31.mid", "peak": "-0.78", "rms": "-17.21"}, {"id": "b4-linjin-32", "title": "Organic·森林电子 2", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "可循环（结尾已收）", "dur": 179.0, "bpm": 86, "key": "D major", "genre": "Organic·森林电子", "instruments": "nature samples, warm synth, soft downtempo drums", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-32.abc", "midi": "b4-linjin-32.mid", "peak": "-0.69", "rms": "-17.53"}, {"id": "b4-linjin-33", "title": "东方实验·埙与电子 1", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "需修剪后循环", "dur": 179.2, "bpm": 60, "key": "A minor", "genre": "东方实验·埙与电子", "instruments": "xun ocarina, electronic drones, sparse wooden percussion", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-33.abc", "midi": "b4-linjin-33.mid", "peak": "-1.24", "rms": "-16.69"}, {"id": "b4-linjin-34", "title": "东方实验·埙与电子 2", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "需修剪后循环", "dur": 179.4, "bpm": 60, "key": "A minor", "genre": "东方实验·埙与电子", "instruments": "xun ocarina, electronic drones, sparse wooden percussion", "quality": "B", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-34.abc", "midi": "b4-linjin-34.mid", "peak": "-0.2", "rms": "-16.64"}, {"id": "b4-linjin-35", "title": "东方实验·编钟 1", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 1, "loopable": "需修剪后循环", "dur": 179.8, "bpm": 52, "key": "C major", "genre": "东方实验·编钟", "instruments": "bianzhong bells, guqin harmonics, low drone", "quality": "B", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-35.abc", "midi": "b4-linjin-35.mid", "peak": "-0.2", "rms": "-19.81"}, {"id": "b4-linjin-36", "title": "东方实验·编钟 2", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 2, "loopable": "需修剪后循环", "dur": 179.4, "bpm": 52, "key": "C major", "genre": "东方实验·编钟", "instruments": "bianzhong bells, guqin harmonics, low drone", "quality": "B", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-36.abc", "midi": "b4-linjin-36.mid", "peak": "-0.26", "rms": "-16.95"}, {"id": "b4-linjin-37", "title": "后古典实验 1", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "需修剪后循环", "dur": 179.9, "bpm": 76, "key": "A minor", "genre": "后古典实验", "instruments": "prepared piano, cello harmonics, tape delay", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-37.abc", "midi": "b4-linjin-37.mid", "peak": "-1.27", "rms": "-18.28"}, {"id": "b4-linjin-38", "title": "后古典实验 2", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "可循环（结尾已收）", "dur": 179.0, "bpm": 76, "key": "A minor", "genre": "后古典实验", "instruments": "prepared piano, cello harmonics, tape delay", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-38.abc", "midi": "b4-linjin-38.mid", "peak": "-1.02", "rms": "-18.53"}, {"id": "b4-linjin-39", "title": "极简实验 1", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 5, "loopable": "需修剪后循环", "dur": 179.4, "bpm": 108, "key": "C major", "genre": "极简实验", "instruments": "marimba interlocking patterns, phase shifting", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-39.abc", "midi": "b4-linjin-39.mid", "peak": "-0.56", "rms": "-16.74"}, {"id": "b4-linjin-40", "title": "极简实验 2", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "可循环（结尾已收）", "dur": 179.3, "bpm": 108, "key": "C major", "genre": "极简实验", "instruments": "marimba interlocking patterns, phase shifting", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-40.abc", "midi": "b4-linjin-40.mid", "peak": "-1.36", "rms": "-19.06"}, {"id": "b4-linjin-41", "title": "爵士实验 1", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "不可直接循环（结尾未收）", "dur": 179.0, "bpm": 88, "key": "F minor", "genre": "爵士实验", "instruments": "saxophone free phrases, electric piano clusters, double bass", "quality": "B", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-41.abc", "midi": "b4-linjin-41.mid", "peak": "-1.92", "rms": "-17.2"}, {"id": "b4-linjin-42", "title": "爵士实验 2", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "可循环（结尾已收）", "dur": 178.8, "bpm": 88, "key": "F minor", "genre": "爵士实验", "instruments": "saxophone free phrases, electric piano clusters, double bass", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-42.abc", "midi": "b4-linjin-42.mid", "peak": "-1.58", "rms": "-17.35"}, {"id": "b4-linjin-43", "title": "City Pop实验 1", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "需修剪后循环", "dur": 178.2, "bpm": 84, "key": "E major", "genre": "City Pop实验", "instruments": "Rhodes, funk guitar, vaporwave slowed textures", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-43.abc", "midi": "b4-linjin-43.mid", "peak": "-0.85", "rms": "-17.85"}, {"id": "b4-linjin-44", "title": "City Pop实验 2", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "可循环（结尾已收）", "dur": 179.0, "bpm": 84, "key": "E major", "genre": "City Pop实验", "instruments": "Rhodes, funk guitar, vaporwave slowed textures", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-44.abc", "midi": "b4-linjin-44.mid", "peak": "-2.39", "rms": "-18.06"}, {"id": "b4-linjin-45", "title": "Cinematic实验 1", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "可循环（结尾已收）", "dur": 179.2, "bpm": 80, "key": "D minor", "genre": "Cinematic实验", "instruments": "orchestra clusters, brass swells, reversed strings", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-45.abc", "midi": "b4-linjin-45.mid", "peak": "-1.54", "rms": "-18.01"}, {"id": "b4-linjin-46", "title": "Cinematic实验 2", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 4, "loopable": "不可直接循环（结尾未收）", "dur": 180.0, "bpm": 80, "key": "D minor", "genre": "Cinematic实验", "instruments": "orchestra clusters, brass swells, reversed strings", "quality": "C", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-46.abc", "midi": "b4-linjin-46.mid", "peak": "-0.21", "rms": "-17.17"}, {"id": "b4-linjin-47", "title": "新世纪实验 1", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "可循环（结尾已收）", "dur": 174.9, "bpm": 66, "key": "F major", "genre": "新世纪实验", "instruments": "harp arpeggios, wooden flute, granular pads", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-47.abc", "midi": "b4-linjin-47.mid", "peak": "-1.49", "rms": "-18.34"}, {"id": "b4-linjin-48", "title": "新世纪实验 2", "batch": "第四批", "scene": "实验邻近", "use": "BGM/过场", "mood": "见prompt", "energy": 3, "loopable": "可循环（结尾已收）", "dur": 179.4, "bpm": 66, "key": "F major", "genre": "新世纪实验", "instruments": "harp arpeggios, wooden flute, granular pads", "quality": "A", "group": "实验邻近", "has_abc": true, "has_midi": true, "abc": "b4-linjin-48.abc", "midi": "b4-linjin-48.mid", "peak": "-0.49", "rms": "-18.25"}];
+</script>
+<script>
+/* Segmented Control factory mimicking @ui-sdk/react/segmented-control */
+function makeSegmentedControl(container, opts){
+  const root = (typeof container === 'string') ? document.querySelector(container) : container;
+  root.setAttribute('data-slot','segmented-control');
+  root.style.position='relative';
+  root.style.display='inline-flex';
+  root.style.isolation='isolate';
+  root.style.gap='2px';
+  root.style.padding='3px';
+  root.style.borderRadius='10px';
+  root.style.background='var(--sc-bg,rgba(0,0,0,.06))';
+  root.style.border='1px solid var(--sc-border,rgba(0,0,0,.1))';
+
+  const ind = document.createElement('div');
+  ind.setAttribute('data-slot','segmented-control-indicator');
+  ind.style.position='absolute';
+  ind.style.zIndex='-1';
+  ind.style.top='var(--segmented-control-indicator-top)';
+  ind.style.left='var(--segmented-control-indicator-left)';
+  ind.style.width='var(--segmented-control-indicator-width)';
+  ind.style.height='var(--segmented-control-indicator-height)';
+  ind.style.transitionProperty='top,left,width,height';
+  ind.style.transitionDuration='200ms';
+  ind.style.borderRadius='7px';
+  ind.style.background='var(--sc-indicator-bg,#fff)';
+  ind.style.boxShadow='0 1px 3px rgba(0,0,0,.12)';
+  root.appendChild(ind);
+
+  const itemEls=[];
+  opts.items.forEach(it=>{
+    const btn=document.createElement('button');
+    btn.setAttribute('data-slot','segmented-control-item');
+    btn.type='button';
+    btn.textContent=it.label;
+    btn.dataset.value=it.value;
+    if(it.disabled) btn.disabled=true;
+    btn.style.position='relative';
+    btn.style.zIndex='1';
+    btn.style.padding='6px 14px';
+    btn.style.border='none';
+    btn.style.background='transparent';
+    btn.style.cursor='pointer';
+    btn.style.fontSize='13px';
+    btn.style.fontWeight='500';
+    btn.style.borderRadius='7px';
+    btn.style.color='var(--sc-text,#333)';
+    btn.style.transition='color .15s';
+    root.appendChild(btn);
+    itemEls.push(btn);
+  });
+
+  let value = (opts.defaultValue!==undefined)? opts.defaultValue : null;
+  let direction='none';
+  const vertical=!!opts.vertical;
+  if(vertical){ root.style.flexDirection='column'; }
+
+  function measure(target){
+    const t = target || itemEls.find(b=>b.dataset.value===value);
+    if(!t){ ind.removeAttribute('data-visible'); return; }
+    const r=root.getBoundingClientRect();
+    const c=t.getBoundingClientRect();
+    root.style.setProperty('--segmented-control-indicator-left',(c.left-r.left)+'px');
+    root.style.setProperty('--segmented-control-indicator-top',(c.top-r.top)+'px');
+    root.style.setProperty('--segmented-control-indicator-width',c.width+'px');
+    root.style.setProperty('--segmented-control-indicator-height',c.height+'px');
+    ind.setAttribute('data-visible','');
+  }
+  function renderChecked(){
+    itemEls.forEach(b=>{
+      if(b.dataset.value===value){ b.setAttribute('data-checked',''); b.removeAttribute('data-unchecked'); b.style.color='var(--sc-active-text,#000)'; b.style.fontWeight='600'; }
+      else { b.removeAttribute('data-checked'); b.setAttribute('data-unchecked',''); b.style.color='var(--sc-text,#333)'; b.style.fontWeight='500'; }
+    });
+  }
+  function setValue(v, reason){
+    if(v===value) return;
+    const oldIdx=itemEls.findIndex(b=>b.dataset.value===value);
+    const newIdx=itemEls.findIndex(b=>b.dataset.value===v);
+    if(oldIdx!==-1 && newIdx!==-1){
+      if(vertical) direction = newIdx>oldIdx?'down':'up';
+      else direction = newIdx>oldIdx?'right':'left';
+    } else direction='none';
+    value=v;
+    renderChecked();
+    requestAnimationFrame(()=>{ measure(); ind.setAttribute('data-activation-direction',direction); });
+    opts.onChange && opts.onChange(v, {reason:reason||'item-press'});
+  }
+  // clicks
+  itemEls.forEach(b=>{
+    b.addEventListener('click',()=>{ if(b.disabled) return; setValue(b.dataset.value,'item-press'); });
+  });
+  // hover follow
+  if(opts.followHover){
+    itemEls.forEach(b=>{
+      b.addEventListener('mouseenter',()=>{ if(b.disabled) return; measure(b); });
+    });
+    root.addEventListener('mouseleave',()=>{ measure(); });
+  }
+  // keyboard
+  root.addEventListener('keydown', e=>{
+    const idx=itemEls.findIndex(b=>b===document.activeElement);
+    if(idx<0) return;
+    let next=-1;
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'){ next=idx+1; }
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){ next=idx-1; }
+    else if(e.key==='Home'){ next=0; }
+    else if(e.key==='End'){ next=itemEls.length-1; }
+    if(next>=0){
+      // skip disabled
+      while(next>=0 && next<itemEls.length && itemEls[next].disabled){
+        next += (e.key==='ArrowLeft'||e.key==='ArrowUp')?-1:1;
+      }
+      if(next>=0 && next<itemEls.length){
+        e.preventDefault();
+        itemEls[next].focus();
+        if(!opts.readOnly) setValue(itemEls[next].dataset.value,'list-navigation');
+      }
+    }
+    if(e.key===' '){ e.preventDefault(); if(!itemEls[idx].disabled && !opts.readOnly) setValue(itemEls[idx].dataset.value,'item-press'); }
+  });
+  // init
+  renderChecked();
+  ind.setAttribute('data-activation-direction','none');
+  requestAnimationFrame(()=>{ measure(); });
+  // resize observer
+  if(window.ResizeObserver){
+    const ro=new ResizeObserver(()=>measure());
+    ro.observe(root);
+    itemEls.forEach(b=>ro.observe(b));
+  }
+  return { getValue:()=>value, setValue:(v)=>setValue(v,'imperative'), focus:()=>{ const t=itemEls.find(b=>b.dataset.value===value)||itemEls[0]; t && t.focus(); } };
+}
+</script>
+</script>
+<script>
+function fmtDur(s){const m=Math.floor(s/60);const sec=Math.round(s%60);return m+':'+String(sec).padStart(2,'0');}
+function fmtTime(s){if(!isFinite(s))return'0:00';const m=Math.floor(s/60);const sec=Math.floor(s%60);return m+':'+String(sec).padStart(2,'0');}
+function energyColor(e){return e>=4?'#ff4d6d':e>=3?'#ffd60a':'#00e5ff';}
+function genWave(seed,n=60){let x=seed||1;const out=[];for(let i=0;i<n;i++){x=(x*9301+49297)%233280;const r=x/233280;const env=0.4+0.6*Math.sin((i/n)*Math.PI);out.push((r*2-1)*env);}return out;}
+function waveSvgStr(pts,color,height){
+  const w=200,h=height,mid=h/2,step=w/(pts.length-1);
+  let top='M'+(0).toFixed(1)+','+mid.toFixed(1);
+  pts.forEach((v,i)=>{const x=i*step;const y=mid-v*(mid-3);top+=' L'+x.toFixed(1)+','+y.toFixed(1);});
+  let bot='M'+(w).toFixed(1)+','+mid.toFixed(1);
+  for(let i=pts.length-1;i>=0;i--){const x=i*step;const y=mid+pts[i]*(mid-3);bot+=' L'+x.toFixed(1)+','+y.toFixed(1);}
+  return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><path d="'+top+' L'+w+','+mid+' '+bot.replace('M','L')+' Z" fill="'+color+'" fill-opacity="0.6"/></svg>';
+}
+
+const state={q:'',view:'grid',res:'all',adv:{energy:new Set(),quality:new Set(),loop:new Set(),key:'',scene:'',batch:''}};
+let currentId=null;
+let audioEl=null;
+let playing=false;
+let rafId=null;
+
+document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value.trim().toLowerCase();render();});
+function toggleAdv(){const p=document.getElementById('adv');p.classList.toggle('open');document.getElementById('advBtn').classList.toggle('active');}
+
+const viewSc=makeSegmentedControl(document.getElementById('viewSc'),{items:[{value:'grid',label:'网格'},{value:'list',label:'列表'}],defaultValue:'grid',onChange:v=>{state.view=v;render();}});
+const resSc=makeSegmentedControl(document.getElementById('resSc'),{items:[{value:'all',label:'全部'},{value:'abc',label:'ABC'},{value:'midi',label:'MIDI'},{value:'loop',label:'可循环'},{value:'high',label:'高能'}],defaultValue:'all',onChange:v=>{state.res=v;render();}});
+
+function makeAdvOpts(id,values,filterKey){const c=document.getElementById(id);c.innerHTML='';values.forEach(v=>{const el=document.createElement('div');el.className='aopt';el.textContent=v;el.onclick=()=>{if(state.adv[filterKey].has(v))state.adv[filterKey].delete(v);else state.adv[filterKey].add(v);el.classList.toggle('active');render();};c.appendChild(el);});}
+makeAdvOpts('advEnergy',[1,2,3,4,5],'energy');
+makeAdvOpts('advQuality',['A','B','C'],'quality');
+makeAdvOpts('advLoop',['可循环','需修剪','不可直接循环'],'loop');
+const keys=[...new Set(DATA.map(d=>d.key))].sort();
+const scenes=[...new Set(DATA.map(d=>d.scene))].sort();
+const batches=[...new Set(DATA.map(d=>d.batch))].sort();
+keys.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;document.getElementById('advKey').appendChild(o);});
+scenes.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;document.getElementById('advScene').appendChild(o);});
+batches.forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;document.getElementById('advBatch').appendChild(o);});
+document.getElementById('advKey').addEventListener('change',e=>{state.adv.key=e.target.value;render();});
+document.getElementById('advScene').addEventListener('change',e=>{state.adv.scene=e.target.value;render();});
+document.getElementById('advBatch').addEventListener('change',e=>{state.adv.batch=e.target.value;render();});
+
+function resFn(d){if(state.res==='all')return true;if(state.res==='abc')return d.has_abc;if(state.res==='midi')return d.has_midi;if(state.res==='loop')return d.loopable.includes('可循环');if(state.res==='high')return d.energy>=4;return true;}
+function advMatch(d){if(state.adv.energy.size&&!state.adv.energy.has(d.energy))return false;if(state.adv.quality.size&&!state.adv.quality.has(d.quality))return false;if(state.adv.loop.size&&!state.adv.loop.some(l=>d.loopable.includes(l)))return false;if(state.adv.key&&d.key!==state.adv.key)return false;if(state.adv.scene&&d.scene!==state.adv.scene)return false;if(state.adv.batch&&d.batch!==state.adv.batch)return false;return true;}
+function match(d){if(!resFn(d))return false;if(!advMatch(d))return false;if(state.q){const hay=(d.id+' '+d.title+' '+d.key+' '+d.instruments+' '+d.mood+' '+d.scene).toLowerCase();if(!hay.includes(state.q))return false;}return true;}
+
+function dlUrl(id,type){if(type==='audio')return 'audio/'+id+'.opus';if(type==='abc')return 'abc/'+id+'.abc';if(type==='midi')return 'midi/'+id+'.mid';return '#';}
+
+function seekAudio(frac){
+  if(!audioEl) return;
+  const dur=audioEl.duration;
+  if(!isFinite(dur)||dur<=0) return;
+  audioEl.currentTime=Math.max(0,Math.min(1,frac))*dur;
+}
+
+function play(id){
+  const d=DATA.find(x=>x.id===id);
+  if(!d) return;
+  if(currentId===id && audioEl){
+    if(audioEl.paused){ audioEl.play(); playing=true; document.getElementById('pPlay').textContent='⏸'; document.getElementById('pCover').classList.add('playing'); }
+    else { audioEl.pause(); playing=false; document.getElementById('pPlay').textContent='▶'; document.getElementById('pCover').classList.remove('playing'); }
+    updatePlayingState();
+    return;
+  }
+  currentId=id;
+  playing=true;
+  const p=document.getElementById('player');
+  document.getElementById('pTitle').textContent=d.title;
+  document.getElementById('pSub').textContent=d.key+' · '+d.bpm+' BPM · '+fmtDur(d.dur);
+  p.classList.add('show');
+  document.getElementById('pCover').classList.add('playing');
+  document.getElementById('pDl').innerHTML=
+    '<a href="'+dlUrl(id,'audio')+'" download>⬇音频</a>'+
+    (d.has_abc?'<a href="'+dlUrl(id,'abc')+'" download>ABC</a>':'')+
+    (d.has_midi?'<a href="'+dlUrl(id,'midi')+'" download>MIDI</a>':'');
+  if(!audioEl){
+    audioEl=new Audio();
+    audioEl.preload='auto';
+    audioEl.addEventListener('timeupdate',onTimeUpdate);
+    audioEl.addEventListener('ended',onEnded);
+    audioEl.addEventListener('loadedmetadata',()=>{document.getElementById('pTime').textContent=fmtTime(audioEl.currentTime)+' / '+fmtTime(audioEl.duration); drawPlayerWave(DATA.find(x=>x.id===currentId),0);});
+  }
+  audioEl.src=dlUrl(id,'audio');
+  audioEl.play().then(()=>{document.getElementById('pPlay').textContent='⏸';}).catch(e=>console.error(e));
+  document.getElementById('pTime').textContent='0:00 / '+fmtDur(d.dur);
+  drawPlayerWave(d,0);
+  updatePlayingState();
+  startProgressLoop();
+}
+
+function onTimeUpdate(){
+  if(!audioEl) return;
+  const cur=audioEl.currentTime, dur=audioEl.duration;
+  if(!isFinite(dur)) return;
+  document.getElementById('pTime').textContent=fmtTime(cur)+' / '+fmtTime(dur);
+}
+function onEnded(){ playing=false; document.getElementById('pPlay').textContent='▶'; document.getElementById('pCover').classList.remove('playing'); updatePlayingState(); }
+function updatePlayingState(){
+  document.querySelectorAll('.audio-card').forEach(c=>c.classList.toggle('playing', c.dataset.id===currentId && playing));
+  document.querySelectorAll('.lrow').forEach(r=>r.classList.toggle('playing', r.dataset.id===currentId && playing));
+  document.querySelectorAll('.playbtn').forEach(btn=>{
+    const card=btn.closest('.audio-card')||btn.closest('.lrow');
+    const id=card?card.dataset.id:null;
+    if(id===currentId && playing){
+      btn.innerHTML='Ⅱ'; btn.classList.add('playing');
+    } else {
+      btn.innerHTML='▶'; btn.classList.remove('playing');
+    }
+  });
+}
+function startProgressLoop(){
+  if(rafId) cancelAnimationFrame(rafId);
+  function loop(){
+    if(audioEl && playing && !audioEl.paused){
+      const dur=audioEl.duration;
+      const progress=isFinite(dur)&&dur>0 ? audioEl.currentTime/dur : 0;
+      const d=DATA.find(x=>x.id===currentId);
+      if(d) drawPlayerWave(d,progress);
+    }
+    rafId=requestAnimationFrame(loop);
+  }
+  rafId=requestAnimationFrame(loop);
+}
+
+document.getElementById('pPlay').onclick=()=>{
+  if(!audioEl) return;
+  if(audioEl.paused){ audioEl.play(); playing=true; document.getElementById('pPlay').textContent='⏸'; document.getElementById('pCover').classList.add('playing'); }
+  else { audioEl.pause(); playing=false; document.getElementById('pPlay').textContent='▶'; document.getElementById('pCover').classList.remove('playing'); }
+  updatePlayingState();
+};
+
+const pCanvas=document.getElementById('pWaveCanvas');
+const pCtx=pCanvas.getContext('2d');
+function drawPlayerWave(d, progress){
+  if(!d) return;
+  const pts=genWave(d.seed,80);
+  const rect=document.getElementById('pWave').getBoundingClientRect();
+  const w=rect.width, h=52;
+  const dpr=window.devicePixelRatio||1;
+  pCanvas.width=w*dpr; pCanvas.height=h*dpr;
+  pCanvas.style.width=w+'px'; pCanvas.style.height=h+'px';
+  pCtx.setTransform(dpr,0,0,dpr,0,0);
+  pCtx.clearRect(0,0,w,h);
+  const mid=h/2, step=w/(pts.length-1);
+  pCtx.beginPath();
+  pts.forEach((v,j)=>{const px=j*step;const py=mid-v*(mid-4);if(j===0)pCtx.moveTo(px,py);else pCtx.lineTo(px,py);});
+  for(let j=pts.length-1;j>=0;j--){const px=j*step;const py=mid+pts[j]*(mid-4);pCtx.lineTo(px,py);}
+  pCtx.closePath();
+  pCtx.fillStyle=energyColor(d.energy);
+  pCtx.globalAlpha=0.3;
+  pCtx.fill();
+  pCtx.globalAlpha=1;
+  if(progress!=null && isFinite(progress)){
+    pCtx.save();
+    pCtx.beginPath();
+    pCtx.rect(0,0,w*progress,h);
+    pCtx.clip();
+    pCtx.beginPath();
+    pts.forEach((v,j)=>{const px=j*step;const py=mid-v*(mid-4);if(j===0)pCtx.moveTo(px,py);else pCtx.lineTo(px,py);});
+    for(let j=pts.length-1;j>=0;j--){const px=j*step;const py=mid+pts[j]*(mid-4);pCtx.lineTo(px,py);}
+    pCtx.closePath();
+    pCtx.fillStyle=energyColor(d.energy);
+    pCtx.globalAlpha=0.9;
+    pCtx.fill();
+    pCtx.restore();
+    const px=w*progress;
+    pCtx.strokeStyle='#fff';
+    pCtx.lineWidth=2;
+    pCtx.beginPath(); pCtx.moveTo(px,0); pCtx.lineTo(px,h); pCtx.stroke();
+  }
+  pCtx.strokeStyle='rgba(255,255,255,0.1)';
+  pCtx.lineWidth=1;
+  pCtx.beginPath(); pCtx.moveTo(0,mid); pCtx.lineTo(w,mid); pCtx.stroke();
+}
+document.getElementById('pWave').addEventListener('click',(e)=>{
+  if(!audioEl) return;
+  const rect=e.currentTarget.getBoundingClientRect();
+  const frac=(e.clientX-rect.left)/rect.width;
+  seekAudio(frac);
+});
+
+function handleCoverClick(e,id){
+  if(e.target.closest('.playbtn') || e.target.closest('.card-wave') || e.target.closest('.audio-progress')) return;
+  if(id===currentId && audioEl){
+    const rect=e.currentTarget.getBoundingClientRect();
+    const frac=(e.clientX-rect.left)/rect.width;
+    seekAudio(frac);
+  } else {
+    play(id);
+  }
+}
+function handleWaveClick(e,id){
+  e.stopPropagation();
+  if(id===currentId && audioEl){
+    const rect=e.currentTarget.getBoundingClientRect();
+    const frac=(e.clientX-rect.left)/rect.width;
+    seekAudio(frac);
+  } else {
+    play(id);
+  }
+}
+
+function render(){
+  const list=DATA.filter(match);
+  document.getElementById('count').textContent=list.length+' 条';
+  const host=document.getElementById('gridOrList');
+  if(state.view==='grid'){
+    host.className='grid';
+    host.innerHTML=list.map(d=>{
+      const pts=genWave(d.seed,50);
+      const wave=waveSvgStr(pts, energyColor(d.energy), 40);
+      const isPlaying=currentId===d.id && playing;
+      return `
+      <div class="audio-card ${isPlaying?'playing':''}" data-id="${d.id}">
+        <div class="light-border"></div>
+        <div class="light-inner"></div>
+        <div class="audio-content">
+          <div class="audio-meta">
+            <span class="playing-label">${isPlaying?'● NOW PLAYING':'READY'}</span>
+            <div class="badges">${d.has_abc?'<span class="badge abc">ABC</span>':''}${d.has_midi?'<span class="badge midi">MIDI</span>':''}</div>
+          </div>
+          <div>
+            <div class="audio-title">${d.title}</div>
+            <div class="audio-subtitle">${d.id} · ${d.key} · ${d.bpm}BPM · ${fmtDur(d.dur)}</div>
+          </div>
+          <div class="card-wave" onclick="handleWaveClick(event,'${d.id}')">${wave}</div>
+          <div class="audio-controls">
+            <button class="playbtn ${isPlaying?'playing':''}" onclick="event.stopPropagation();play('${d.id}')" aria-label="播放">${isPlaying?'Ⅱ':'▶'}</button>
+            <div class="audio-progress" onclick="handleWaveClick(event,'${d.id}')"><div style="width:${isPlaying&&audioEl? (audioEl.currentTime/(audioEl.duration||1)*100):0}%"></div></div>
+            <span>${isPlaying&&audioEl?fmtTime(audioEl.currentTime):fmtDur(d.dur)}</span>
+          </div>
+          <div class="card-dl">
+            <a class="dl primary" href="${dlUrl(d.id,'audio')}" download>⬇音频</a>
+            ${d.has_abc?`<a class="dl" href="${dlUrl(d.id,'abc')}" download>ABC</a>`:`<span class="dl" style="opacity:.3">ABC</span>`}
+            ${d.has_midi?`<a class="dl" href="${dlUrl(d.id,'midi')}" download>MIDI</a>`:`<span class="dl" style="opacity:.3">MIDI</span>`}
+          </div>
+        </div>
+      </div>`;
+    }).join('') || '<div class="empty">无匹配结果</div>';
+  } else {
+    host.className='list';
+    host.innerHTML=list.map(d=>{
+      const pts=genWave(d.seed,40);
+      const wave=waveSvgStr(pts, energyColor(d.energy), 56);
+      const isPlaying=currentId===d.id && playing;
+      return `
+      <div class="lrow ${isPlaying?'playing':''}" data-id="${d.id}">
+        <div class="cover" onclick="handleCoverClick(event,'${d.id}')">
+          ${wave}
+          <button class="playbtn ${isPlaying?'playing':''}" onclick="event.stopPropagation();play('${d.id}')" aria-label="播放">${isPlaying?'Ⅱ':'▶'}</button>
+        </div>
+        <div class="info">
+          <div class="title">${d.title}</div>
+          <div class="sub">${d.id} · ${d.instruments}</div>
+          <div class="meta"><span><b>${d.key}</b></span><span>${d.bpm}BPM</span><span>${fmtDur(d.dur)}</span><span>En${d.energy}</span><span>Q${d.quality}</span><span>${d.loopable.includes('可循环')?'✓':'~'}</span></div>
+        </div>
+        <div class="dl">
+          <a class="lbtn primary" href="${dlUrl(d.id,'audio')}" download>⬇</a>
+          ${d.has_abc?`<a class="lbtn" href="${dlUrl(d.id,'abc')}" download>ABC</a>`:`<span class="lbtn" style="opacity:.3">ABC</span>`}
+          ${d.has_midi?`<a class="lbtn" href="${dlUrl(d.id,'midi')}" download>MIDI</a>`:`<span class="lbtn" style="opacity:.3">MIDI</span>`}
+        </div>
+      </div>`;
+    }).join('') || '<div class="empty">无匹配结果</div>';
+  }
+}
+
+window.addEventListener('resize',()=>{});
+render();
+</script>
+</body>
+</html>
