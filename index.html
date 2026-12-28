@@ -33,18 +33,18 @@
   .adv-select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:4px 8px;font-size:11px}
 
   .content{position:relative;padding:0}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:12px 16px 160px}
-  @media (max-width:640px){.grid{grid-template-columns:1fr;gap:12px;padding:10px 12px 170px}}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:10px 14px 160px}
+  @media (max-width:640px){.grid{grid-template-columns:1fr;gap:8px;padding:8px 10px 170px}}
 
   /* 流光卡片 */
   .audio-card {
     position: relative;
     isolation: isolate;
     width: 100%;
-    height: 180px;
+    height: 150px;
     box-sizing: border-box;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: 16px;
     background: var(--card);
     color: white;
     font-family: system-ui, sans-serif;
@@ -78,7 +78,7 @@
     position: absolute;
     z-index: -1;
     inset: 1.5px;
-    border-radius: 19px;
+    border-radius: 15px;
     background: #151725;
   }
   .light-inner {
@@ -109,19 +109,20 @@
     position: relative;
     z-index: 1;
     height: 100%;
-    padding: 16px 18px;
+    padding: 10px 12px;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: 4px;
   }
   .audio-meta, .audio-controls { display: flex; align-items: center; justify-content: space-between; }
   .audio-meta, .audio-controls > span { font-size: 11px; color: #aaaac0; }
   .playing-label { color: #b9aaff; font-size: 10px; letter-spacing: 1.5px; }
-  .audio-title { font-size: 16px; font-weight: 600; margin-top: 2px; }
-  .audio-subtitle { margin-top: 4px; font-size: 11px; color: #aaaac0; }
+  .audio-title { font-size: 14px; font-weight: 600; margin-top: 1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .audio-subtitle { margin-top: 2px; font-size: 10px; color: #aaaac0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .audio-controls button {
-    width: 34px; height: 34px;
+    width: 30px; height: 30px; flex-shrink:0;
     border: 1px solid #ffffff35; border-radius: 50%;
     color: white; background: #ffffff15; cursor: pointer; font-size: 14px;
     display:flex; align-items:center; justify-content:center;
@@ -130,14 +131,18 @@
   .audio-progress { height: 3px; flex: 1; margin: 0 12px; border-radius: 5px; background: #ffffff25; overflow: hidden; cursor:pointer; position:relative; }
   .audio-progress div { height: 100%; background: linear-gradient(90deg, #8d7bff, #70d5ef); transition: width .1s linear; }
   /* wave inside card */
-  .card-wave { height: 40px; margin: 6px 0; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.04); cursor:pointer; position:relative; }
+  .card-wave { height: 30px; margin: 2px 0; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.04); cursor:pointer; position:relative; flex-shrink:0; }
+  .audio-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+  .audio-title-row .badges{flex-shrink:0;padding-top:2px}
+  .status-pending{color:#ffd60a;font-size:10px;letter-spacing:1px}
+  .dl-icon{flex:0 0 auto;width:auto;padding:5px 8px}
   .card-wave svg { width:100%; height:100%; display:block; }
   .badges { display:flex; gap:4px; }
   .badge{font-size:9px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.5);color:#fff;font-weight:600;}
   .badge.abc{background:rgba(255,214,10,.25);color:var(--gold)}
   .badge.midi{background:rgba(0,229,255,.2);color:var(--accent2)}
-  .card-dl { display:flex; gap:4px; margin-top:4px; }
-  .dl { flex:1; padding:5px 4px; border-radius:7px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:#fff; font-size:10px; font-weight:600; cursor:pointer; text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center; }
+  .card-dl { display:flex; gap:4px; margin-top:2px; flex-shrink:0; }
+  .dl { flex:1; padding:4px 4px; border-radius:6px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:#fff; font-size:10px; font-weight:600; cursor:pointer; text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center; }
   .dl.primary { background:linear-gradient(135deg,#6255ed,#51c9e7); border-color:transparent; }
   .dl:hover { border-color:var(--accent); }
   .dl:disabled { opacity:.3; cursor:not-allowed; }
@@ -517,10 +522,18 @@ function updatePlayingState(){
   document.querySelectorAll('.audio-card').forEach(c=>{
     const isCur=c.dataset.id===currentId;
     c.classList.toggle('playing', isCur && active);
-    const label=c.querySelector('.playing-label');
-    if(label){
-      const track=DATA.find(x=>x.id===c.dataset.id);
-      label.textContent = (isCur && active) ? '● NOW PLAYING' : (track && !track.has_audio ? '待上传' : 'READY');
+    let label=c.querySelector('.playing-label');
+    const track=DATA.find(x=>x.id===c.dataset.id);
+    const showLabel = (isCur && active);
+    if(showLabel && !label){
+      label=document.createElement('div');
+      label.className='playing-label';
+      label.textContent='● NOW PLAYING';
+      const titleEl=c.querySelector('.audio-title');
+      if(titleEl) titleEl.parentElement.insertBefore(label, titleEl);
+    } else if(label){
+      if(showLabel) label.textContent='● NOW PLAYING';
+      else label.remove();
     }
   });
   document.querySelectorAll('.lrow').forEach(r=>r.classList.toggle('playing', r.dataset.id===currentId && active));
@@ -649,13 +662,13 @@ function render(){
         <div class="light-border"></div>
         <div class="light-inner"></div>
         <div class="audio-content" ${noAudio?'style="opacity:.55"':''}>
-          <div class="audio-meta">
-            <span class="playing-label">${isPlaying?'● NOW PLAYING':(noAudio?'待上传':'READY')}</span>
+          <div class="audio-title-row">
+            <div style="min-width:0">
+              ${isPlaying?'<div class="playing-label">● NOW PLAYING</div>':''}
+              <div class="audio-title">${d.title}${noAudio?' <span class="status-pending">待上传</span>':''}</div>
+              <div class="audio-subtitle">${d.id} · ${d.key} · ${d.bpm}BPM · ${fmtDur(d.dur)} · En${d.energy} Q${d.quality}</div>
+            </div>
             <div class="badges">${d.has_abc?'<span class="badge abc">ABC</span>':''}${d.has_midi?'<span class="badge midi">MIDI</span>':''}</div>
-          </div>
-          <div>
-            <div class="audio-title">${d.title}</div>
-            <div class="audio-subtitle">${d.id} · ${d.key} · ${d.bpm}BPM · ${fmtDur(d.dur)}</div>
           </div>
           <div class="card-wave" ${noAudio?'':`onclick="handleWaveClick(event,'${d.id}')"`}>${wave}</div>
           <div class="audio-controls">
