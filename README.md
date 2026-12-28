@@ -1,4 +1,4 @@
-# SoundLib · 音乐素材分享站
+# sound-lib · 音乐素材分享站
 
 一个轻量的音乐素材浏览 / 播放 / 下载站。提供素材卡片（波形、调性、BPM、时长、Energy、Quality）、网格/列表切换、多维筛选，以及音频 / ABC 乐谱 / MIDI 下载。
 
@@ -7,10 +7,10 @@
 ```bash
 # 需要本地有 audio/ abc/ midi/ 三个目录（不进 git，见下）
 python3 server.py
-# 打开 http://localhost:8765/
+# 打开 http://localhost:8766/
 ```
 
-`server.py` 只做静态文件服务，并给 `.opus` 设置 `audio/ogg` MIME。
+`server.py` 只做静态文件服务，并给 `.opus` 设置 `audio/ogg` MIME（支持 Range 拖动定位）。
 
 ## 数据来源
 
@@ -24,15 +24,12 @@ python3 server.py
 ## 目录结构
 
 ```
-index.html      # 单页应用（当前演示版，逐步重构中）
-server.py       # 本地静态服务（端口 8765）
+index.html          # 单页应用（流光卡片 + 真实波形 + 底部单行播放条）
+server.py           # 本地静态服务（端口 8766，Range 支持）
 data/
-  tracks.json   # 168 首索引数据
+  tracks.json       # 168 首索引数据
+  peaks.json        # 真实波形峰值（129 首）
 tools/
-  extract_peaks.py  # 波形峰值提取（批次4）
+  extract_peaks.py  # 波形峰值提取
 audio/ abc/ midi/   # 本地文件，.gitignore 排除
 ```
-
-## 已知问题（按批次改进中）
-
-见 git 提交历史，批次 1–6 依次处理：时长格式与数据对齐 → 播放状态统一 → 卡片压缩 → 真实波形 → 筛选/移动端 → 无障碍。
