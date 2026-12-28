@@ -18,6 +18,25 @@
   .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--muted);fill:none}
   .icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--bg2);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
   .icon-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .icon-btn{position:relative}
+  .icon-btn .dot{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ff4d6d;color:#fff;font-size:9px;font-weight:700;display:none;align-items:center;justify-content:center;line-height:16px}
+  .icon-btn.has-filter .dot{display:flex}
+  .filter-hint{display:none;align-items:center;gap:8px;padding:8px 16px;background:rgba(98,85,237,.12);border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .filter-hint.show{display:flex}
+  .filter-hint button{padding:3px 10px;border-radius:999px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:11px;cursor:pointer}
+  .adv-actions{display:flex;gap:8px;margin-top:4px}
+  .adv-actions button{padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;cursor:pointer}
+  @media (max-width:640px){
+    .header{padding:8px 10px}
+    .hrow{gap:8px}
+    .logo{font-size:16px}
+    .search{flex-basis:100%;order:3;min-width:0}
+    .toolbar{padding:8px 10px;gap:8px}
+    .toolbar-left{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+    .toolbar-left::-webkit-scrollbar{display:none}
+    .toolbar-left > div{flex-shrink:0}
+    .stats{margin-left:auto;flex-shrink:0}
+  }
   .toolbar{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
   .toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .stats{font-size:12px;color:var(--muted)}
@@ -168,7 +187,8 @@
   .lbtn:hover{border-color:var(--accent)}
   .lbtn:disabled{opacity:.3;cursor:not-allowed}
 
-  .empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)}
+  .empty{grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:12px}
+  .empty button{padding:8px 18px;border-radius:999px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:13px;cursor:pointer}
 
   /* bottom player */
   .player{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(7,9,15,.98);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:10px 16px;transform:translateY(100%);transition:transform .3s}
@@ -202,6 +222,7 @@
     </div>
     <button class="icon-btn" id="advBtn" onclick="toggleAdv()" aria-label="高级筛选">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
+      <span class="dot" id="advDot">0</span>
     </button>
   </div>
 </div>
@@ -215,6 +236,8 @@
     <span id="count">—</span>
   </div>
 </div>
+
+<div class="filter-hint" id="filterHint"><span id="filterHintText"></span><button onclick="clearAllFilters()">清除筛选</button></div>
 
 <div class="adv" id="adv">
   <div class="adv-row">
@@ -240,6 +263,10 @@
   <div class="adv-row">
     <span class="adv-label">批次</span>
     <select class="adv-select" id="advBatch"><option value="">全部</option></select>
+  </div>
+  <div class="adv-actions">
+    <button onclick="clearAllFilters()">清除全部</button>
+    <button onclick="toggleAdv()">收起</button>
   </div>
 </div>
 
@@ -424,7 +451,41 @@ let audioEl=null;
 let playing=false;
 let rafId=null;
 
-document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value.trim().toLowerCase();render();});
+let searchTimer=null;
+document.getElementById('q').addEventListener('input',e=>{ const v=e.target.value; clearTimeout(searchTimer); searchTimer=setTimeout(()=>{state.q=v.trim().toLowerCase();render();},180); });
+function activeFilterCount(){
+  let n=0;
+  n+=state.adv.energy.size+state.adv.quality.size+state.adv.loop.size;
+  if(state.adv.key) n++;
+  if(state.adv.scene) n++;
+  if(state.adv.batch) n++;
+  if(state.res && state.res!=='all') n++;
+  if(state.q) n++;
+  return n;
+}
+function updateFilterHint(){
+  const n=activeFilterCount();
+  const btn=document.getElementById('advBtn');
+  const dot=document.getElementById('advDot');
+  const hint=document.getElementById('filterHint');
+  const txt=document.getElementById('filterHintText');
+  if(btn) btn.classList.toggle('has-filter', n>0);
+  if(dot) dot.textContent=String(n);
+  if(hint && txt){
+    if(n>0){ txt.textContent='已启用 '+n+' 项筛选'; hint.classList.add('show'); }
+    else hint.classList.remove('show');
+  }
+}
+function clearAllFilters(){
+  state.q=''; state.res='all';
+  state.adv.energy.clear(); state.adv.quality.clear(); state.adv.loop.clear();
+  state.adv.key=''; state.adv.scene=''; state.adv.batch='';
+  const q=document.getElementById('q'); if(q) q.value='';
+  ['advKey','advScene','advBatch'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
+  document.querySelectorAll('.aopt.active').forEach(el=>el.classList.remove('active'));
+  if(window.resSc && resSc.setValue) { try{resSc.setValue('all');}catch(e){} }
+  render();
+}
 function toggleAdv(){const p=document.getElementById('adv');p.classList.toggle('open');document.getElementById('advBtn').classList.toggle('active');}
 
 const viewSc=makeSegmentedControl(document.getElementById('viewSc'),{items:[{value:'grid',label:'网格'},{value:'list',label:'列表'}],defaultValue:'grid',onChange:v=>{state.view=v;render();}});
@@ -651,6 +712,7 @@ function handleWaveClick(e,id){
 function render(){
   const list=DATA.filter(match);
   document.getElementById('count').textContent=list.length+' 条';
+  updateFilterHint();
   const host=document.getElementById('gridOrList');
   if(state.view==='grid'){
     host.className='grid';
@@ -685,7 +747,7 @@ function render(){
           </div>
         </div>
       </div>`;
-    }).join('') || '<div class="empty">无匹配结果</div>';
+    }).join('') || '<div class="empty"><div>无匹配结果</div><button onclick="clearAllFilters()">清除筛选</button></div>';
   } else {
     host.className='list';
     host.innerHTML=list.map(d=>{
@@ -710,7 +772,7 @@ function render(){
           ${d.has_midi?`<a class="lbtn" href="${dlUrl(d.id,'midi')}" download>MIDI</a>`:`<span class="lbtn" style="opacity:.3">MIDI</span>`}
         </div>
       </div>`;
-    }).join('') || '<div class="empty">无匹配结果</div>';
+    }).join('') || '<div class="empty"><div>无匹配结果</div><button onclick="clearAllFilters()">清除筛选</button></div>';
   }
 }
 
