@@ -1,7 +1,7 @@
 import http.server, socketserver, mimetypes
 mimetypes.add_type('audio/ogg', '.opus')
 mimetypes.add_type('audio/ogg', '.oga')
-PORT=8765
+PORT=8766
 class H(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('Access-Control-Allow-Origin','*')

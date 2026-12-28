@@ -20,7 +20,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "2.29",
-  "rms": "-14.81"
+  "rms": "-14.81",
+  "has_audio": true
  },
  {
   "id": "01-kezhan-b",
@@ -43,7 +44,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.86",
-  "rms": "-15.05"
+  "rms": "-15.05",
+  "has_audio": false
  },
  {
   "id": "01-kezhan-c",
@@ -66,7 +68,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "2.38",
-  "rms": "-15.09"
+  "rms": "-15.09",
+  "has_audio": false
  },
  {
   "id": "02-shanzhuang-a",
@@ -89,7 +92,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.33",
-  "rms": "-16.48"
+  "rms": "-16.48",
+  "has_audio": false
  },
  {
   "id": "02-shanzhuang-b",
@@ -112,7 +116,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "2.54",
-  "rms": "-15.23"
+  "rms": "-15.23",
+  "has_audio": false
  },
  {
   "id": "02-shanzhuang-c",
@@ -135,7 +140,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.19",
-  "rms": "-15.24"
+  "rms": "-15.24",
+  "has_audio": false
  },
  {
   "id": "03-xinglu-a",
@@ -158,7 +164,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.71",
-  "rms": "-16.02"
+  "rms": "-16.02",
+  "has_audio": false
  },
  {
   "id": "03-xinglu-b",
@@ -181,7 +188,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.91",
-  "rms": "-15.68"
+  "rms": "-15.68",
+  "has_audio": false
  },
  {
   "id": "03-xinglu-c",
@@ -204,7 +212,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.42",
-  "rms": "-14.69"
+  "rms": "-14.69",
+  "has_audio": false
  },
  {
   "id": "04-zhuizong-a",
@@ -227,7 +236,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.92",
-  "rms": "-14.75"
+  "rms": "-14.75",
+  "has_audio": false
  },
  {
   "id": "04-zhuizong-b",
@@ -250,7 +260,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.67",
-  "rms": "-14.84"
+  "rms": "-14.84",
+  "has_audio": false
  },
  {
   "id": "04-zhuizong-c",
@@ -273,7 +284,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "2.03",
-  "rms": "-15.75"
+  "rms": "-15.75",
+  "has_audio": false
  },
  {
   "id": "05-souzheng-a",
@@ -296,7 +308,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.77",
-  "rms": "-16.02"
+  "rms": "-16.02",
+  "has_audio": false
  },
  {
   "id": "05-souzheng-b",
@@ -319,7 +332,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.11",
-  "rms": "-15.2"
+  "rms": "-15.2",
+  "has_audio": false
  },
  {
   "id": "05-souzheng-c",
@@ -342,7 +356,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-0.15",
-  "rms": "-15.53"
+  "rms": "-15.53",
+  "has_audio": false
  },
  {
   "id": "06-zhizheng-a",
@@ -365,7 +380,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "2.11",
-  "rms": "-14.61"
+  "rms": "-14.61",
+  "has_audio": false
  },
  {
   "id": "06-zhizheng-b",
@@ -388,7 +404,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.72",
-  "rms": "-15.61"
+  "rms": "-15.61",
+  "has_audio": false
  },
  {
   "id": "06-zhizheng-c",
@@ -411,7 +428,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.42",
-  "rms": "-15.07"
+  "rms": "-15.07",
+  "has_audio": false
  },
  {
   "id": "07-zhandou-a",
@@ -434,7 +452,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.14",
-  "rms": "-15.65"
+  "rms": "-15.65",
+  "has_audio": false
  },
  {
   "id": "07-zhandou-b",
@@ -457,7 +476,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.56",
-  "rms": "-15.18"
+  "rms": "-15.18",
+  "has_audio": false
  },
  {
   "id": "07-zhandou-c",
@@ -480,7 +500,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.32",
-  "rms": "-15.38"
+  "rms": "-15.38",
+  "has_audio": false
  },
  {
   "id": "08-huiyi-a",
@@ -503,7 +524,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.62",
-  "rms": "-15.54"
+  "rms": "-15.54",
+  "has_audio": false
  },
  {
   "id": "08-huiyi-b",
@@ -526,7 +548,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.94",
-  "rms": "-15.36"
+  "rms": "-15.36",
+  "has_audio": false
  },
  {
   "id": "08-huiyi-c",
@@ -549,7 +572,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "2.19",
-  "rms": "-15.6"
+  "rms": "-15.6",
+  "has_audio": false
  },
  {
   "id": "b2-01-liubai-01",
@@ -572,7 +596,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.49",
-  "rms": "-15.79"
+  "rms": "-15.79",
+  "has_audio": false
  },
  {
   "id": "b2-01-liubai-02",
@@ -595,7 +620,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.68",
-  "rms": "-15.42"
+  "rms": "-15.42",
+  "has_audio": false
  },
  {
   "id": "b2-01-liubai-03",
@@ -618,7 +644,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.91",
-  "rms": "-15.55"
+  "rms": "-15.55",
+  "has_audio": false
  },
  {
   "id": "b2-01-liubai-04",
@@ -641,7 +668,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.6",
-  "rms": "-15.7"
+  "rms": "-15.7",
+  "has_audio": false
  },
  {
   "id": "b2-01-liubai-05",
@@ -664,7 +692,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-0.68",
-  "rms": "-15.93"
+  "rms": "-15.93",
+  "has_audio": false
  },
  {
   "id": "b2-01-liubai-06",
@@ -687,7 +716,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.48",
-  "rms": "-15.63"
+  "rms": "-15.63",
+  "has_audio": false
  },
  {
   "id": "b2-01-liubai-07",
@@ -710,7 +740,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.34",
-  "rms": "-15.29"
+  "rms": "-15.29",
+  "has_audio": false
  },
  {
   "id": "b2-01-liubai-08",
@@ -733,7 +764,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-0.98",
-  "rms": "-16.03"
+  "rms": "-16.03",
+  "has_audio": false
  },
  {
   "id": "b2-01-liubai-09",
@@ -756,7 +788,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.4",
-  "rms": "-15.65"
+  "rms": "-15.65",
+  "has_audio": false
  },
  {
   "id": "b2-01-liubai-10",
@@ -779,7 +812,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.65",
-  "rms": "-15.88"
+  "rms": "-15.88",
+  "has_audio": false
  },
  {
   "id": "b2-01-liubai-11",
@@ -802,7 +836,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-1.96",
-  "rms": "-16.2"
+  "rms": "-16.2",
+  "has_audio": false
  },
  {
   "id": "b2-01-liubai-12",
@@ -825,7 +860,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "2.0",
-  "rms": "-15.26"
+  "rms": "-15.26",
+  "has_audio": false
  },
  {
   "id": "b2-02-dushi-1",
@@ -848,7 +884,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.35",
-  "rms": "-15.7"
+  "rms": "-15.7",
+  "has_audio": false
  },
  {
   "id": "b2-02-dushi-2",
@@ -871,7 +908,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-0.34",
-  "rms": "-15.49"
+  "rms": "-15.49",
+  "has_audio": false
  },
  {
   "id": "b2-02-dushi-3",
@@ -894,7 +932,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.6",
-  "rms": "-15.43"
+  "rms": "-15.43",
+  "has_audio": false
  },
  {
   "id": "b2-02-dushi-4",
@@ -917,7 +956,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-0.24",
-  "rms": "-15.2"
+  "rms": "-15.2",
+  "has_audio": false
  },
  {
   "id": "b2-02-kehuan-1",
@@ -940,7 +980,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.03",
-  "rms": "-14.57"
+  "rms": "-14.57",
+  "has_audio": true
  },
  {
   "id": "b2-02-kehuan-2",
@@ -963,7 +1004,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.1",
-  "rms": "-14.27"
+  "rms": "-14.27",
+  "has_audio": true
  },
  {
   "id": "b2-02-kehuan-3",
@@ -986,7 +1028,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "2.01",
-  "rms": "-14.92"
+  "rms": "-14.92",
+  "has_audio": true
  },
  {
   "id": "b2-02-kehuan-4",
@@ -1009,7 +1052,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.31",
-  "rms": "-15.72"
+  "rms": "-15.72",
+  "has_audio": true
  },
  {
   "id": "b2-02-qihuan-1",
@@ -1032,7 +1076,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-2.05",
-  "rms": "-16.1"
+  "rms": "-16.1",
+  "has_audio": true
  },
  {
   "id": "b2-02-qihuan-2",
@@ -1055,7 +1100,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.96",
-  "rms": "-15.58"
+  "rms": "-15.58",
+  "has_audio": true
  },
  {
   "id": "b2-02-qihuan-3",
@@ -1078,7 +1124,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.31",
-  "rms": "-15.66"
+  "rms": "-15.66",
+  "has_audio": true
  },
  {
   "id": "b2-02-qihuan-4",
@@ -1101,7 +1148,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-1.56",
-  "rms": "-15.43"
+  "rms": "-15.43",
+  "has_audio": true
  },
  {
   "id": "b2-02-kongbu-1",
@@ -1124,7 +1172,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "2.59",
-  "rms": "-16.14"
+  "rms": "-16.14",
+  "has_audio": true
  },
  {
   "id": "b2-02-kongbu-2",
@@ -1147,7 +1196,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-2.04",
-  "rms": "-18.09"
+  "rms": "-18.09",
+  "has_audio": true
  },
  {
   "id": "b2-02-kongbu-3",
@@ -1170,7 +1220,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.59",
-  "rms": "-16.74"
+  "rms": "-16.74",
+  "has_audio": true
  },
  {
   "id": "b2-02-kongbu-4",
@@ -1193,7 +1244,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.69",
-  "rms": "-15.16"
+  "rms": "-15.16",
+  "has_audio": true
  },
  {
   "id": "b2-02-xiuxian-1",
@@ -1216,7 +1268,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "2.19",
-  "rms": "-15.19"
+  "rms": "-15.19",
+  "has_audio": true
  },
  {
   "id": "b2-02-xiuxian-2",
@@ -1239,7 +1292,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.96",
-  "rms": "-15.33"
+  "rms": "-15.33",
+  "has_audio": true
  },
  {
   "id": "b2-02-xiuxian-3",
@@ -1262,7 +1316,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.58",
-  "rms": "-14.66"
+  "rms": "-14.66",
+  "has_audio": true
  },
  {
   "id": "b2-02-xiuxian-4",
@@ -1285,7 +1340,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.88",
-  "rms": "-14.57"
+  "rms": "-14.57",
+  "has_audio": true
  },
  {
   "id": "b2-02-saibo-1",
@@ -1308,7 +1364,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.05",
-  "rms": "-15.93"
+  "rms": "-15.93",
+  "has_audio": true
  },
  {
   "id": "b2-02-saibo-2",
@@ -1331,7 +1388,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-1.78",
-  "rms": "-15.12"
+  "rms": "-15.12",
+  "has_audio": true
  },
  {
   "id": "b2-02-saibo-3",
@@ -1354,7 +1412,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-0.68",
-  "rms": "-15.6"
+  "rms": "-15.6",
+  "has_audio": true
  },
  {
   "id": "b2-02-saibo-4",
@@ -1377,7 +1436,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-3.02",
-  "rms": "-15.46"
+  "rms": "-15.46",
+  "has_audio": true
  },
  {
   "id": "b2-03-fenwei-01",
@@ -1400,7 +1460,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.39",
-  "rms": "-15.83"
+  "rms": "-15.83",
+  "has_audio": true
  },
  {
   "id": "b2-03-fenwei-02",
@@ -1423,7 +1484,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.03",
-  "rms": "-15.7"
+  "rms": "-15.7",
+  "has_audio": true
  },
  {
   "id": "b2-03-fenwei-03",
@@ -1446,7 +1508,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-0.63",
-  "rms": "-16.72"
+  "rms": "-16.72",
+  "has_audio": true
  },
  {
   "id": "b2-03-fenwei-04",
@@ -1469,7 +1532,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.53",
-  "rms": "-15.42"
+  "rms": "-15.42",
+  "has_audio": true
  },
  {
   "id": "b2-03-fenwei-05",
@@ -1492,7 +1556,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.67",
-  "rms": "-15.05"
+  "rms": "-15.05",
+  "has_audio": true
  },
  {
   "id": "b2-03-fenwei-06",
@@ -1515,7 +1580,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-1.22",
-  "rms": "-16.26"
+  "rms": "-16.26",
+  "has_audio": true
  },
  {
   "id": "b2-03-fenwei-07",
@@ -1538,7 +1604,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.5",
-  "rms": "-14.72"
+  "rms": "-14.72",
+  "has_audio": true
  },
  {
   "id": "b2-03-fenwei-08",
@@ -1561,7 +1628,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-0.83",
-  "rms": "-15.81"
+  "rms": "-15.81",
+  "has_audio": true
  },
  {
   "id": "b2-03-fenwei-09",
@@ -1584,7 +1652,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "1.38",
-  "rms": "-15.45"
+  "rms": "-15.45",
+  "has_audio": true
  },
  {
   "id": "b2-03-fenwei-10",
@@ -1607,7 +1676,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.31",
-  "rms": "-15.74"
+  "rms": "-15.74",
+  "has_audio": true
  },
  {
   "id": "b2-03-fenwei-11",
@@ -1630,7 +1700,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "-1.42",
-  "rms": "-15.69"
+  "rms": "-15.69",
+  "has_audio": true
  },
  {
   "id": "b2-03-fenwei-12",
@@ -1653,7 +1724,8 @@
   "abc": "无",
   "midi": "无",
   "peak": "0.17",
-  "rms": "-16.43"
+  "rms": "-16.43",
+  "has_audio": true
  },
  {
   "id": "b3-dongfang-01",
@@ -1676,7 +1748,8 @@
   "abc": "b3-dongfang-01.abc",
   "midi": "b3-dongfang-01.mid",
   "peak": "-0.5",
-  "rms": "-17.86"
+  "rms": "-17.86",
+  "has_audio": true
  },
  {
   "id": "b3-dongfang-02",
@@ -1699,7 +1772,8 @@
   "abc": "b3-dongfang-02.abc",
   "midi": "b3-dongfang-02.mid",
   "peak": "-2.3",
-  "rms": "-18.27"
+  "rms": "-18.27",
+  "has_audio": true
  },
  {
   "id": "b3-dongfang-03",
@@ -1722,7 +1796,8 @@
   "abc": "b3-dongfang-03.abc",
   "midi": "b3-dongfang-03.mid",
   "peak": "-2.4",
-  "rms": "-17.68"
+  "rms": "-17.68",
+  "has_audio": true
  },
  {
   "id": "b3-dongfang-04",
@@ -1745,7 +1820,8 @@
   "abc": "b3-dongfang-04.abc",
   "midi": "b3-dongfang-04.mid",
   "peak": "-1.8",
-  "rms": "-17.78"
+  "rms": "-17.78",
+  "has_audio": true
  },
  {
   "id": "b3-dongfang-05",
@@ -1768,7 +1844,8 @@
   "abc": "b3-dongfang-05.abc",
   "midi": "b3-dongfang-05.mid",
   "peak": "-1.4",
-  "rms": "-18.16"
+  "rms": "-18.16",
+  "has_audio": true
  },
  {
   "id": "b3-dongfang-06",
@@ -1791,7 +1868,8 @@
   "abc": "b3-dongfang-06.abc",
   "midi": "b3-dongfang-06.mid",
   "peak": "-4.8",
-  "rms": "-18.46"
+  "rms": "-18.46",
+  "has_audio": true
  },
  {
   "id": "b3-dongfang-07",
@@ -1814,7 +1892,8 @@
   "abc": "b3-dongfang-07.abc",
   "midi": "b3-dongfang-07.mid",
   "peak": "-1.4",
-  "rms": "-18.02"
+  "rms": "-18.02",
+  "has_audio": true
  },
  {
   "id": "b3-dongfang-08",
@@ -1837,7 +1916,8 @@
   "abc": "b3-dongfang-08.abc",
   "midi": "b3-dongfang-08.mid",
   "peak": "-3.3",
-  "rms": "-17.59"
+  "rms": "-17.59",
+  "has_audio": true
  },
  {
   "id": "b3-dongfang-09",
@@ -1860,7 +1940,8 @@
   "abc": "b3-dongfang-09.abc",
   "midi": "b3-dongfang-09.mid",
   "peak": "-2.8",
-  "rms": "-18.08"
+  "rms": "-18.08",
+  "has_audio": true
  },
  {
   "id": "b3-dongfang-10",
@@ -1883,7 +1964,8 @@
   "abc": "b3-dongfang-10.abc",
   "midi": "b3-dongfang-10.mid",
   "peak": "-1.0",
-  "rms": "-18.23"
+  "rms": "-18.23",
+  "has_audio": true
  },
  {
   "id": "b3-xiandai-11",
@@ -1906,7 +1988,8 @@
   "abc": "b3-xiandai-11.abc",
   "midi": "b3-xiandai-11.mid",
   "peak": "-1.2",
-  "rms": "-17.88"
+  "rms": "-17.88",
+  "has_audio": true
  },
  {
   "id": "b3-xiandai-12",
@@ -1929,7 +2012,8 @@
   "abc": "b3-xiandai-12.abc",
   "midi": "b3-xiandai-12.mid",
   "peak": "-1.5",
-  "rms": "-17.84"
+  "rms": "-17.84",
+  "has_audio": true
  },
  {
   "id": "b3-xiandai-13",
@@ -1952,7 +2036,8 @@
   "abc": "b3-xiandai-13.abc",
   "midi": "b3-xiandai-13.mid",
   "peak": "-2.8",
-  "rms": "-18.35"
+  "rms": "-18.35",
+  "has_audio": true
  },
  {
   "id": "b3-xiandai-14",
@@ -1975,7 +2060,8 @@
   "abc": "b3-xiandai-14.abc",
   "midi": "b3-xiandai-14.mid",
   "peak": "-0.6",
-  "rms": "-18.28"
+  "rms": "-18.28",
+  "has_audio": true
  },
  {
   "id": "b3-xiandai-15",
@@ -1998,7 +2084,8 @@
   "abc": "b3-xiandai-15.abc",
   "midi": "b3-xiandai-15.mid",
   "peak": "-3.7",
-  "rms": "-17.43"
+  "rms": "-17.43",
+  "has_audio": true
  },
  {
   "id": "b3-xiandai-16",
@@ -2021,7 +2108,8 @@
   "abc": "b3-xiandai-16.abc",
   "midi": "b3-xiandai-16.mid",
   "peak": "-2.6",
-  "rms": "-16.96"
+  "rms": "-16.96",
+  "has_audio": true
  },
  {
   "id": "b3-xiandai-17",
@@ -2044,7 +2132,8 @@
   "abc": "b3-xiandai-17.abc",
   "midi": "b3-xiandai-17.mid",
   "peak": "-1.1",
-  "rms": "-17.7"
+  "rms": "-17.7",
+  "has_audio": true
  },
  {
   "id": "b3-xiandai-18",
@@ -2067,7 +2156,8 @@
   "abc": "b3-xiandai-18.abc",
   "midi": "b3-xiandai-18.mid",
   "peak": "-0.5",
-  "rms": "-18.0"
+  "rms": "-18.0",
+  "has_audio": true
  },
  {
   "id": "b3-xiandai-19",
@@ -2090,7 +2180,8 @@
   "abc": "b3-xiandai-19.abc",
   "midi": "b3-xiandai-19.mid",
   "peak": "-2.1",
-  "rms": "-17.69"
+  "rms": "-17.69",
+  "has_audio": true
  },
  {
   "id": "b3-xiandai-20",
@@ -2113,7 +2204,8 @@
   "abc": "b3-xiandai-20.abc",
   "midi": "b3-xiandai-20.mid",
   "peak": "-1.0",
-  "rms": "-17.83"
+  "rms": "-17.83",
+  "has_audio": true
  },
  {
   "id": "b3-riben-21",
@@ -2136,7 +2228,8 @@
   "abc": "b3-riben-21.abc",
   "midi": "b3-riben-21.mid",
   "peak": "-0.5",
-  "rms": "-17.56"
+  "rms": "-17.56",
+  "has_audio": true
  },
  {
   "id": "b3-riben-22",
@@ -2159,7 +2252,8 @@
   "abc": "b3-riben-22.abc",
   "midi": "b3-riben-22.mid",
   "peak": "-0.2",
-  "rms": "-18.28"
+  "rms": "-18.28",
+  "has_audio": true
  },
  {
   "id": "b3-riben-23",
@@ -2182,7 +2276,8 @@
   "abc": "b3-riben-23.abc",
   "midi": "b3-riben-23.mid",
   "peak": "-1.0",
-  "rms": "-17.8"
+  "rms": "-17.8",
+  "has_audio": true
  },
  {
   "id": "b3-riben-24",
@@ -2205,7 +2300,8 @@
   "abc": "b3-riben-24.abc",
   "midi": "b3-riben-24.mid",
   "peak": "-1.2",
-  "rms": "-17.74"
+  "rms": "-17.74",
+  "has_audio": true
  },
  {
   "id": "b3-riben-25",
@@ -2228,7 +2324,8 @@
   "abc": "b3-riben-25.abc",
   "midi": "b3-riben-25.mid",
   "peak": "-2.05",
-  "rms": "-17.85"
+  "rms": "-17.85",
+  "has_audio": true
  },
  {
   "id": "b3-riben-26",
@@ -2251,7 +2348,8 @@
   "abc": "b3-riben-26.abc",
   "midi": "b3-riben-26.mid",
   "peak": "-2.19",
-  "rms": "-17.68"
+  "rms": "-17.68",
+  "has_audio": true
  },
  {
   "id": "b3-riben-27",
@@ -2274,7 +2372,8 @@
   "abc": "b3-riben-27.abc",
   "midi": "b3-riben-27.mid",
   "peak": "-0.04",
-  "rms": "-18.63"
+  "rms": "-18.63",
+  "has_audio": true
  },
  {
   "id": "b3-riben-28",
@@ -2297,7 +2396,8 @@
   "abc": "b3-riben-28.abc",
   "midi": "b3-riben-28.mid",
   "peak": "-0.79",
-  "rms": "-18.1"
+  "rms": "-18.1",
+  "has_audio": true
  },
  {
   "id": "b3-riben-29",
@@ -2320,7 +2420,8 @@
   "abc": "b3-riben-29.abc",
   "midi": "b3-riben-29.mid",
   "peak": "-0.29",
-  "rms": "-17.62"
+  "rms": "-17.62",
+  "has_audio": true
  },
  {
   "id": "b3-riben-30",
@@ -2343,7 +2444,8 @@
   "abc": "b3-riben-30.abc",
   "midi": "b3-riben-30.mid",
   "peak": "-0.91",
-  "rms": "-17.27"
+  "rms": "-17.27",
+  "has_audio": true
  },
  {
   "id": "b3-dianzi-31",
@@ -2366,7 +2468,8 @@
   "abc": "b3-dianzi-31.abc",
   "midi": "b3-dianzi-31.mid",
   "peak": "-0.96",
-  "rms": "-17.17"
+  "rms": "-17.17",
+  "has_audio": true
  },
  {
   "id": "b3-dianzi-32",
@@ -2389,7 +2492,8 @@
   "abc": "b3-dianzi-32.abc",
   "midi": "b3-dianzi-32.mid",
   "peak": "-1.74",
-  "rms": "-17.75"
+  "rms": "-17.75",
+  "has_audio": true
  },
  {
   "id": "b3-dianzi-33",
@@ -2412,7 +2516,8 @@
   "abc": "b3-dianzi-33.abc",
   "midi": "b3-dianzi-33.mid",
   "peak": "-0.98",
-  "rms": "-16.23"
+  "rms": "-16.23",
+  "has_audio": true
  },
  {
   "id": "b3-dianzi-34",
@@ -2435,7 +2540,8 @@
   "abc": "b3-dianzi-34.abc",
   "midi": "b3-dianzi-34.mid",
   "peak": "-1.17",
-  "rms": "-16.66"
+  "rms": "-16.66",
+  "has_audio": true
  },
  {
   "id": "b3-dianzi-35",
@@ -2458,7 +2564,8 @@
   "abc": "b3-dianzi-35.abc",
   "midi": "b3-dianzi-35.mid",
   "peak": "-1.18",
-  "rms": "-15.82"
+  "rms": "-15.82",
+  "has_audio": true
  },
  {
   "id": "b3-dianzi-36",
@@ -2481,7 +2588,8 @@
   "abc": "b3-dianzi-36.abc",
   "midi": "b3-dianzi-36.mid",
   "peak": "-0.95",
-  "rms": "-15.0"
+  "rms": "-15.0",
+  "has_audio": true
  },
  {
   "id": "b3-dianzi-37",
@@ -2504,7 +2612,8 @@
   "abc": "b3-dianzi-37.abc",
   "midi": "b3-dianzi-37.mid",
   "peak": "-0.83",
-  "rms": "-17.44"
+  "rms": "-17.44",
+  "has_audio": true
  },
  {
   "id": "b3-dianzi-38",
@@ -2527,7 +2636,8 @@
   "abc": "b3-dianzi-38.abc",
   "midi": "b3-dianzi-38.mid",
   "peak": "-1.22",
-  "rms": "-16.14"
+  "rms": "-16.14",
+  "has_audio": true
  },
  {
   "id": "b3-dianzi-39",
@@ -2550,7 +2660,8 @@
   "abc": "b3-dianzi-39.abc",
   "midi": "b3-dianzi-39.mid",
   "peak": "-0.25",
-  "rms": "-16.54"
+  "rms": "-16.54",
+  "has_audio": true
  },
  {
   "id": "b3-dianzi-40",
@@ -2573,7 +2684,8 @@
   "abc": "b3-dianzi-40.abc",
   "midi": "b3-dianzi-40.mid",
   "peak": "-0.81",
-  "rms": "-15.98"
+  "rms": "-15.98",
+  "has_audio": true
  },
  {
   "id": "b3-shiyan-41",
@@ -2596,7 +2708,8 @@
   "abc": "b3-shiyan-41.abc",
   "midi": "b3-shiyan-41.mid",
   "peak": "-0.71",
-  "rms": "-16.91"
+  "rms": "-16.91",
+  "has_audio": true
  },
  {
   "id": "b3-shiyan-42",
@@ -2619,7 +2732,8 @@
   "abc": "b3-shiyan-42.abc",
   "midi": "b3-shiyan-42.mid",
   "peak": "-1.37",
-  "rms": "-17.48"
+  "rms": "-17.48",
+  "has_audio": true
  },
  {
   "id": "b3-shiyan-43",
@@ -2642,7 +2756,8 @@
   "abc": "b3-shiyan-43.abc",
   "midi": "b3-shiyan-43.mid",
   "peak": "-0.59",
-  "rms": "-16.05"
+  "rms": "-16.05",
+  "has_audio": true
  },
  {
   "id": "b3-shiyan-44",
@@ -2665,7 +2780,8 @@
   "abc": "b3-shiyan-44.abc",
   "midi": "b3-shiyan-44.mid",
   "peak": "-1.5",
-  "rms": "-17.22"
+  "rms": "-17.22",
+  "has_audio": true
  },
  {
   "id": "b3-shiyan-45",
@@ -2688,7 +2804,8 @@
   "abc": "b3-shiyan-45.abc",
   "midi": "b3-shiyan-45.mid",
   "peak": "-0.2",
-  "rms": "-18.69"
+  "rms": "-18.69",
+  "has_audio": true
  },
  {
   "id": "b3-shiyan-46",
@@ -2711,7 +2828,8 @@
   "abc": "b3-shiyan-46.abc",
   "midi": "b3-shiyan-46.mid",
   "peak": "-0.54",
-  "rms": "-17.5"
+  "rms": "-17.5",
+  "has_audio": true
  },
  {
   "id": "b3-shiyan-47",
@@ -2734,7 +2852,8 @@
   "abc": "b3-shiyan-47.abc",
   "midi": "b3-shiyan-47.mid",
   "peak": "-1.28",
-  "rms": "-17.82"
+  "rms": "-17.82",
+  "has_audio": true
  },
  {
   "id": "b3-shiyan-48",
@@ -2757,7 +2876,8 @@
   "abc": "b3-shiyan-48.abc",
   "midi": "b3-shiyan-48.mid",
   "peak": "-0.26",
-  "rms": "-17.68"
+  "rms": "-17.68",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-01",
@@ -2780,7 +2900,8 @@
   "abc": "b4-shiyan2-01.abc",
   "midi": "b4-shiyan2-01.mid",
   "peak": "-0.25",
-  "rms": "-17.64"
+  "rms": "-17.64",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-02",
@@ -2803,7 +2924,8 @@
   "abc": "b4-shiyan2-02.abc",
   "midi": "b4-shiyan2-02.mid",
   "peak": "-0.19",
-  "rms": "-17.64"
+  "rms": "-17.64",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-03",
@@ -2826,7 +2948,8 @@
   "abc": "b4-shiyan2-03.abc",
   "midi": "b4-shiyan2-03.mid",
   "peak": "-0.0",
-  "rms": "-18.26"
+  "rms": "-18.26",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-04",
@@ -2849,7 +2972,8 @@
   "abc": "b4-shiyan2-04.abc",
   "midi": "b4-shiyan2-04.mid",
   "peak": "-1.5",
-  "rms": "-18.5"
+  "rms": "-18.5",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-05",
@@ -2872,7 +2996,8 @@
   "abc": "b4-shiyan2-05.abc",
   "midi": "b4-shiyan2-05.mid",
   "peak": "-0.3",
-  "rms": "-17.29"
+  "rms": "-17.29",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-06",
@@ -2895,7 +3020,8 @@
   "abc": "b4-shiyan2-06.abc",
   "midi": "b4-shiyan2-06.mid",
   "peak": "-0.14",
-  "rms": "-17.73"
+  "rms": "-17.73",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-07",
@@ -2918,7 +3044,8 @@
   "abc": "b4-shiyan2-07.abc",
   "midi": "b4-shiyan2-07.mid",
   "peak": "-0.29",
-  "rms": "-18.95"
+  "rms": "-18.95",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-08",
@@ -2941,7 +3068,8 @@
   "abc": "b4-shiyan2-08.abc",
   "midi": "b4-shiyan2-08.mid",
   "peak": "-0.35",
-  "rms": "-16.57"
+  "rms": "-16.57",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-09",
@@ -2964,7 +3092,8 @@
   "abc": "b4-shiyan2-09.abc",
   "midi": "b4-shiyan2-09.mid",
   "peak": "-1.3",
-  "rms": "-18.58"
+  "rms": "-18.58",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-10",
@@ -2987,7 +3116,8 @@
   "abc": "b4-shiyan2-10.abc",
   "midi": "b4-shiyan2-10.mid",
   "peak": "-1.82",
-  "rms": "-18.64"
+  "rms": "-18.64",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-11",
@@ -3010,7 +3140,8 @@
   "abc": "b4-shiyan2-11.abc",
   "midi": "b4-shiyan2-11.mid",
   "peak": "-0.88",
-  "rms": "-17.81"
+  "rms": "-17.81",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-12",
@@ -3033,7 +3164,8 @@
   "abc": "b4-shiyan2-12.abc",
   "midi": "b4-shiyan2-12.mid",
   "peak": "-3.54",
-  "rms": "-17.42"
+  "rms": "-17.42",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-13",
@@ -3056,7 +3188,8 @@
   "abc": "b4-shiyan2-13.abc",
   "midi": "b4-shiyan2-13.mid",
   "peak": "-1.26",
-  "rms": "-17.5"
+  "rms": "-17.5",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-14",
@@ -3079,7 +3212,8 @@
   "abc": "b4-shiyan2-14.abc",
   "midi": "b4-shiyan2-14.mid",
   "peak": "-0.45",
-  "rms": "-17.07"
+  "rms": "-17.07",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-15",
@@ -3102,7 +3236,8 @@
   "abc": "b4-shiyan2-15.abc",
   "midi": "b4-shiyan2-15.mid",
   "peak": "-0.43",
-  "rms": "-19.06"
+  "rms": "-19.06",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-16",
@@ -3125,7 +3260,8 @@
   "abc": "b4-shiyan2-16.abc",
   "midi": "b4-shiyan2-16.mid",
   "peak": "-0.41",
-  "rms": "-16.49"
+  "rms": "-16.49",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-17",
@@ -3148,7 +3284,8 @@
   "abc": "b4-shiyan2-17.abc",
   "midi": "b4-shiyan2-17.mid",
   "peak": "-0.83",
-  "rms": "-20.65"
+  "rms": "-20.65",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-18",
@@ -3171,7 +3308,8 @@
   "abc": "b4-shiyan2-18.abc",
   "midi": "b4-shiyan2-18.mid",
   "peak": "-0.25",
-  "rms": "-18.31"
+  "rms": "-18.31",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-19",
@@ -3194,7 +3332,8 @@
   "abc": "b4-shiyan2-19.abc",
   "midi": "b4-shiyan2-19.mid",
   "peak": "-0.94",
-  "rms": "-18.28"
+  "rms": "-18.28",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-20",
@@ -3217,7 +3356,8 @@
   "abc": "b4-shiyan2-20.abc",
   "midi": "b4-shiyan2-20.mid",
   "peak": "-0.3",
-  "rms": "-18.13"
+  "rms": "-18.13",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-21",
@@ -3240,7 +3380,8 @@
   "abc": "b4-shiyan2-21.abc",
   "midi": "b4-shiyan2-21.mid",
   "peak": "-0.49",
-  "rms": "-17.24"
+  "rms": "-17.24",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-22",
@@ -3263,7 +3404,8 @@
   "abc": "b4-shiyan2-22.abc",
   "midi": "b4-shiyan2-22.mid",
   "peak": "-1.86",
-  "rms": "-17.89"
+  "rms": "-17.89",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-23",
@@ -3286,7 +3428,8 @@
   "abc": "b4-shiyan2-23.abc",
   "midi": "b4-shiyan2-23.mid",
   "peak": "-0.56",
-  "rms": "-17.89"
+  "rms": "-17.89",
+  "has_audio": true
  },
  {
   "id": "b4-shiyan2-24",
@@ -3309,7 +3452,8 @@
   "abc": "b4-shiyan2-24.abc",
   "midi": "b4-shiyan2-24.mid",
   "peak": "-0.26",
-  "rms": "-18.26"
+  "rms": "-18.26",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-25",
@@ -3332,7 +3476,8 @@
   "abc": "b4-linjin-25.abc",
   "midi": "b4-linjin-25.mid",
   "peak": "-0.71",
-  "rms": "-15.9"
+  "rms": "-15.9",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-26",
@@ -3355,7 +3500,8 @@
   "abc": "b4-linjin-26.abc",
   "midi": "b4-linjin-26.mid",
   "peak": "-0.36",
-  "rms": "-15.62"
+  "rms": "-15.62",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-27",
@@ -3378,7 +3524,8 @@
   "abc": "b4-linjin-27.abc",
   "midi": "b4-linjin-27.mid",
   "peak": "-1.91",
-  "rms": "-17.49"
+  "rms": "-17.49",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-28",
@@ -3401,7 +3548,8 @@
   "abc": "b4-linjin-28.abc",
   "midi": "b4-linjin-28.mid",
   "peak": "-0.38",
-  "rms": "-18.14"
+  "rms": "-18.14",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-29",
@@ -3424,7 +3572,8 @@
   "abc": "b4-linjin-29.abc",
   "midi": "b4-linjin-29.mid",
   "peak": "-1.12",
-  "rms": "-17.55"
+  "rms": "-17.55",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-30",
@@ -3447,7 +3596,8 @@
   "abc": "b4-linjin-30.abc",
   "midi": "b4-linjin-30.mid",
   "peak": "-1.02",
-  "rms": "-15.51"
+  "rms": "-15.51",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-31",
@@ -3470,7 +3620,8 @@
   "abc": "b4-linjin-31.abc",
   "midi": "b4-linjin-31.mid",
   "peak": "-0.78",
-  "rms": "-17.21"
+  "rms": "-17.21",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-32",
@@ -3493,7 +3644,8 @@
   "abc": "b4-linjin-32.abc",
   "midi": "b4-linjin-32.mid",
   "peak": "-0.69",
-  "rms": "-17.53"
+  "rms": "-17.53",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-33",
@@ -3516,7 +3668,8 @@
   "abc": "b4-linjin-33.abc",
   "midi": "b4-linjin-33.mid",
   "peak": "-1.24",
-  "rms": "-16.69"
+  "rms": "-16.69",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-34",
@@ -3539,7 +3692,8 @@
   "abc": "b4-linjin-34.abc",
   "midi": "b4-linjin-34.mid",
   "peak": "-0.2",
-  "rms": "-16.64"
+  "rms": "-16.64",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-35",
@@ -3562,7 +3716,8 @@
   "abc": "b4-linjin-35.abc",
   "midi": "b4-linjin-35.mid",
   "peak": "-0.2",
-  "rms": "-19.81"
+  "rms": "-19.81",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-36",
@@ -3585,7 +3740,8 @@
   "abc": "b4-linjin-36.abc",
   "midi": "b4-linjin-36.mid",
   "peak": "-0.26",
-  "rms": "-16.95"
+  "rms": "-16.95",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-37",
@@ -3608,7 +3764,8 @@
   "abc": "b4-linjin-37.abc",
   "midi": "b4-linjin-37.mid",
   "peak": "-1.27",
-  "rms": "-18.28"
+  "rms": "-18.28",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-38",
@@ -3631,7 +3788,8 @@
   "abc": "b4-linjin-38.abc",
   "midi": "b4-linjin-38.mid",
   "peak": "-1.02",
-  "rms": "-18.53"
+  "rms": "-18.53",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-39",
@@ -3654,7 +3812,8 @@
   "abc": "b4-linjin-39.abc",
   "midi": "b4-linjin-39.mid",
   "peak": "-0.56",
-  "rms": "-16.74"
+  "rms": "-16.74",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-40",
@@ -3677,7 +3836,8 @@
   "abc": "b4-linjin-40.abc",
   "midi": "b4-linjin-40.mid",
   "peak": "-1.36",
-  "rms": "-19.06"
+  "rms": "-19.06",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-41",
@@ -3700,7 +3860,8 @@
   "abc": "b4-linjin-41.abc",
   "midi": "b4-linjin-41.mid",
   "peak": "-1.92",
-  "rms": "-17.2"
+  "rms": "-17.2",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-42",
@@ -3723,7 +3884,8 @@
   "abc": "b4-linjin-42.abc",
   "midi": "b4-linjin-42.mid",
   "peak": "-1.58",
-  "rms": "-17.35"
+  "rms": "-17.35",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-43",
@@ -3746,7 +3908,8 @@
   "abc": "b4-linjin-43.abc",
   "midi": "b4-linjin-43.mid",
   "peak": "-0.85",
-  "rms": "-17.85"
+  "rms": "-17.85",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-44",
@@ -3769,7 +3932,8 @@
   "abc": "b4-linjin-44.abc",
   "midi": "b4-linjin-44.mid",
   "peak": "-2.39",
-  "rms": "-18.06"
+  "rms": "-18.06",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-45",
@@ -3792,7 +3956,8 @@
   "abc": "b4-linjin-45.abc",
   "midi": "b4-linjin-45.mid",
   "peak": "-1.54",
-  "rms": "-18.01"
+  "rms": "-18.01",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-46",
@@ -3815,7 +3980,8 @@
   "abc": "b4-linjin-46.abc",
   "midi": "b4-linjin-46.mid",
   "peak": "-0.21",
-  "rms": "-17.17"
+  "rms": "-17.17",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-47",
@@ -3838,7 +4004,8 @@
   "abc": "b4-linjin-47.abc",
   "midi": "b4-linjin-47.mid",
   "peak": "-1.49",
-  "rms": "-18.34"
+  "rms": "-18.34",
+  "has_audio": true
  },
  {
   "id": "b4-linjin-48",
@@ -3861,6 +4028,7 @@
   "abc": "b4-linjin-48.abc",
   "midi": "b4-linjin-48.mid",
   "peak": "-0.49",
-  "rms": "-18.25"
+  "rms": "-18.25",
+  "has_audio": true
  }
 ]
