@@ -12,3 +12,6 @@ Thumbs.db
 abc
 audio
 midi
+
+# Wrangler 本地缓存
+.wrangler/
