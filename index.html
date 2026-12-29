@@ -67,6 +67,9 @@
     .search input{font-size:12px}
   }
   .stats{font-size:12px;color:var(--muted);flex-shrink:0;white-space:nowrap}
+  .sort-sel{height:34px;padding:0 8px;border-radius:9px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:12px;cursor:pointer;flex-shrink:0}
+  #advBtn{width:auto;padding:0 10px;gap:5px;font-size:12px}
+  #sentinel{height:1px}
   .intro{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:9px 16px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);background:var(--intro-bg)}
   .intro b{color:var(--text);font-weight:600}
   .intro .legend{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap}
@@ -266,10 +269,20 @@
     <div class="toolbar-left">
       <div id="resSc"></div>
       <div id="themeSc" aria-label="主题"></div>
+      <select class="sort-sel" id="sortSel" aria-label="排序">
+      <option value="default">默认排序</option>
+      <option value="quality">品质优先</option>
+      <option value="energy-desc">能量 高→低</option>
+      <option value="energy-asc">能量 低→高</option>
+      <option value="bpm-desc">BPM 快→慢</option>
+      <option value="bpm-asc">BPM 慢→快</option>
+      <option value="dur-desc">时长 长→短</option>
+      <option value="dur-asc">时长 短→长</option>
+    </select>
     </div>
     <span class="stats" id="count">—</span>
     <button class="icon-btn" id="advBtn" onclick="toggleAdv()" aria-label="高级筛选">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M6 12h12M9 18h6"/></svg><span>筛选</span>
       <span class="dot" id="advDot">0</span>
     </button>
   </div>
@@ -313,6 +326,7 @@
 
 <div class="content" id="content">
   <div id="gridOrList"></div>
+  <div id="sentinel"></div>
 </div>
 
 <!-- bottom player：桌面一行（封面/信息/波形/时间/下载/播放），移动端波形换行 -->
@@ -487,13 +501,14 @@ function waveSvgStr(pts,color,height){
   return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><path d="'+top+' L'+w+','+mid+' '+bot.replace('M','L')+' Z" fill="'+color+'" fill-opacity="0.6"/></svg>';
 }
 
-const state={q:'',res:'all',adv:{energy:new Set(),quality:new Set(),loop:new Set(),key:'',scene:'',batch:''}};
+const state={q:'',res:'all',sort:'default',shown:60,adv:{energy:new Set(),quality:new Set(),loop:new Set(),key:'',scene:'',batch:''}};
 let currentId=null;
 let audioEl=null;
 let playing=false;
 let rafId=null;
 
 let searchTimer=null;
+document.getElementById('sortSel').addEventListener('change',e=>{state.sort=e.target.value;render();});
 document.getElementById('q').addEventListener('input',e=>{ const v=e.target.value; clearTimeout(searchTimer); searchTimer=setTimeout(()=>{state.q=v.trim().toLowerCase();render();},180); });
 function activeFilterCount(){
   let n=0;
@@ -800,9 +815,14 @@ function handleCardClick(e,id){
 function esc(t){return String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function cardLine1(d){const parts=[d.genre];if(d.scene&&d.scene!==d.genre)parts.push(d.scene);if(d.mood&&d.mood!=='见prompt')parts.push(d.mood);return esc(parts.filter(Boolean).join(' · '));}
 function enDots(e){return '●'.repeat(e)+'○'.repeat(Math.max(0,5-e));}
-function render(){
-  const list=DATA.filter(match);
-  document.getElementById('count').textContent=list.length+' 条';
+const SORTS={'quality':(a,b)=>a.quality.localeCompare(b.quality),'energy-desc':(a,b)=>b.energy-a.energy,'energy-asc':(a,b)=>a.energy-b.energy,'bpm-desc':(a,b)=>b.bpm-a.bpm,'bpm-asc':(a,b)=>a.bpm-b.bpm,'dur-desc':(a,b)=>b.dur-a.dur,'dur-asc':(a,b)=>a.dur-b.dur};
+function render(keepShown){
+  if(!keepShown) state.shown=60;
+  let list=DATA.filter(match);
+  if(SORTS[state.sort]) list=list.slice().sort(SORTS[state.sort]);
+  const total=list.length;
+  list=list.slice(0,state.shown);
+  document.getElementById('count').textContent=total+' 条';
   updateFilterHint();
   const host=document.getElementById('gridOrList');
   host.className='grid';
@@ -840,6 +860,7 @@ function render(){
 }
 
 window.addEventListener('resize',()=>{});
+new IntersectionObserver(es=>{if(es[0].isIntersecting && state.shown<DATA.filter(match).length){state.shown+=60;render(true);}},{rootMargin:'600px'}).observe(document.getElementById('sentinel'));
 render();
 </script>
 </body>
