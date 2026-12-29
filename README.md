@@ -10,7 +10,27 @@ python3 server.py
 # 打开 http://localhost:8766/
 ```
 
-`server.py` 只做静态文件服务，并给 `.opus` 设置 `audio/ogg` MIME（支持 Range 拖动定位）。
+`server.py` 只做静态文件服务，并给 `.opus` 设置 `audio/ogg` MIME（支持 Range 拖动定位）。仅供本地调试，不要直接对公网暴露。
+
+## 部署：前端 Cloudflare Pages + 音频本机 Tunnel（初期）
+
+```text
+访客 → Cloudflare Pages（index.html）
+            ↓ 音频/ABC/MIDI
+     audio 域名 → Cloudflare Tunnel → 本机 media_server.py（全局 5Mbps 限速，只读）
+```
+
+1. 前端部署到 Pages 后，把 `index.html` 里 `MEDIA_BASE` 从留空改为音频域名（如 `https://audio.example.com`）；留空时测试可用 `?media=https://audio.example.com` 临时覆盖，已有 `audio/*.opus` 等相对路径一处生效。
+2. 本机起限速媒体服务（只读，仅监听回环）：
+
+   ```bash
+   python3 media_server.py --rate-mbps 5   # 全局共享 5Mbps，不是每连接
+   ```
+
+   它只放行 `audio/abc/midi` 三个目录对应扩展名，禁目录列表与路径穿越，支持 Range，并返回长缓存头（365 天 immutable）。
+3. 按 `deploy/cloudflared.example.yml` 配 Tunnel ingress 指向 `127.0.0.1:8767`。
+
+注意：本机一关机音频即不可用；上行被锁在 5Mbps、命中边缘缓存后不走本机。真有流量再迁 R2，只需改 `MEDIA_BASE`。
 
 ## 数据来源
 
@@ -25,7 +45,10 @@ python3 server.py
 
 ```
 index.html          # 单页应用（流光卡片 + 真实波形 + 底部单行播放条）
-server.py           # 本地静态服务（端口 8766，Range 支持）
+server.py           # 本地调试静态服务（8766，仅本机，不要对公网）
+media_server.py     # 只读限速媒体服务（8767，全局 5Mbps，给 Tunnel 转发）
+deploy/
+  cloudflared.example.yml  # Tunnel ingress 模板
 data/
   tracks.json       # 168 首索引数据
   peaks.json        # 真实波形峰值（129 首）

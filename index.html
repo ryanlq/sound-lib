@@ -537,7 +537,12 @@ function resFn(d){if(state.res==='all')return true;if(state.res==='abc')return d
 function advMatch(d){if(state.adv.energy.size&&!state.adv.energy.has(d.energy))return false;if(state.adv.quality.size&&!state.adv.quality.has(d.quality))return false;if(state.adv.loop.size&&!state.adv.loop.some(l=>d.loopable.includes(l)))return false;if(state.adv.key&&d.key!==state.adv.key)return false;if(state.adv.scene&&d.scene!==state.adv.scene)return false;if(state.adv.batch&&d.batch!==state.adv.batch)return false;return true;}
 function match(d){if(!resFn(d))return false;if(!advMatch(d))return false;if(state.q){const hay=(d.id+' '+d.title+' '+d.key+' '+d.instruments+' '+d.mood+' '+d.scene).toLowerCase();if(!hay.includes(state.q))return false;}return true;}
 
-function dlUrl(id,type){if(type==='audio')return 'audio/'+id+'.opus';if(type==='abc')return 'abc/'+id+'.abc';if(type==='midi')return 'midi/'+id+'.mid';return '#';}
+// 媒体基地址：空 = 同域相对路径（本地 server.py）；上线改为音频域名，如 https://audio.example.com
+// 也可用 URL 参数临时覆盖测试：?media=https://audio.example.com
+const MEDIA_BASE=(new URLSearchParams(location.search).get('media')||'').replace(/\/+$/,'');
+const MEDIA_PATHS={audio:'audio',abc:'abc',midi:'midi'};
+const MEDIA_EXT={audio:'.opus',abc:'.abc',midi:'.mid'};
+function dlUrl(id,type){const p=MEDIA_PATHS[type];if(!p)return '#';return (MEDIA_BASE?MEDIA_BASE+'/':'')+p+'/'+id+MEDIA_EXT[type];}
 
 function effectiveDuration(){
   if(audioEl && isFinite(audioEl.duration) && audioEl.duration>0) return audioEl.duration;
