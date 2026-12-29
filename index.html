@@ -32,7 +32,7 @@
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
   .header{position:sticky;top:0;z-index:30;background:var(--header-bg);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:8px 14px}
-  /* 桌面：Logo/搜索/视图/资源/计数/筛选 同行；移动端：第一行 Logo+计数+筛选，第二行搜索+筛选横滑 */
+  /* 桌面：Logo/搜索/视图/资源/主题/计数/筛选 同行；移动端：两行（Logo+搜索+筛选 | 视图/资源/主题横滑+计数） */
   .topbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
   .topbar .toolbar-left{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0}
   .topbar .toolbar-left > div{flex-shrink:0}
@@ -55,13 +55,14 @@
   @media (max-width:640px){
     .header{padding:8px 10px}
     .logo{font-size:16px}
-    /* 移动端网格两行：第一行 Logo/搜索/筛选，第二行筛选横滑+计数 */
+    /* 移动端两行：第一行 Logo+搜索+筛选；第二行视图/资源/主题横滑 + 计数固定右侧 */
     .topbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"logo search adv" "controls controls count";row-gap:8px;column-gap:8px}
-    .topbar .logo{grid-area:logo}
+    .topbar .logo{grid-area:logo;align-self:center}
     .topbar .search{grid-area:search;min-width:0;margin-left:0}
     .topbar #advBtn{grid-area:adv}
-    .topbar .toolbar-left{grid-area:controls;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .topbar .toolbar-left{grid-area:controls;min-width:0;display:flex;align-items:center;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .topbar .toolbar-left::-webkit-scrollbar{display:none}
+    .topbar .toolbar-left > div{flex-shrink:0}
     .topbar .stats{grid-area:count;align-self:center}
     .search input{font-size:12px}
   }
@@ -210,22 +211,27 @@
   .dl:hover { border-color:var(--accent); }
   .dl:disabled { opacity:.3; cursor:not-allowed; }
 
-  .list{padding:6px 16px 170px}
-  .lrow{display:grid;grid-template-columns:80px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.06);transition:all .2s;margin-bottom:8px;background:var(--card);position:relative;overflow:hidden;isolation:isolate}
+  .list{padding:8px 14px 170px;display:flex;flex-direction:column;gap:8px}
+  /* 列表沉浸式：标题行(标题+播放+时长) / 波形全宽居中 / 信息+下载 */
+  .lrow{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;border:1px solid var(--border);transition:all .2s;background:var(--card);position:relative;overflow:hidden;isolation:isolate;cursor:pointer}
+  .lrow:active{transform:scale(.99)}
   .lrow.playing{border-color:var(--accent);box-shadow:0 0 20px rgba(98,85,237,.25)}
-  .lrow.playing::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(98,85,237,.12),transparent);z-index:0}
+  .lrow.playing::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(98,85,237,.10),transparent 55%);z-index:0;pointer-events:none}
   .lrow>*{position:relative;z-index:1}
-  .lrow .cover{width:80px;height:56px;border-radius:10px;background:var(--wave-bg);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}
-  .lrow .cover svg.wave{width:100%;height:100%;position:absolute;inset:0}
-  .lrow .cover .playbtn{position:relative;z-index:2;width:30px;height:30px;border-radius:50%;border:none;background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid rgba(255,255,255,.2)}
-  .lrow .cover .playbtn svg{width:12px;height:12px;fill:#fff;margin-left:2px}
-  .lrow .cover .playbtn.playing svg{margin-left:0}
-  .lrow .info{min-width:0}
-  .lrow .title{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .lrow .sub{font-size:10px;color:var(--muted)}
-  .lrow .meta{display:flex;gap:6px;font-size:10px;color:var(--muted);margin-top:3px;flex-wrap:wrap}
+  .lrow .row-top{display:flex;align-items:center;gap:8px;min-width:0}
+  .lrow .title{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+  .lrow .row-play{width:30px;height:30px;flex-shrink:0;border-radius:50%;border:1px solid var(--btn-border);background:var(--btn-bg);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px}
+  .lrow .row-play.playing{background:linear-gradient(135deg,#6255ed,#51c9e7);border-color:transparent;color:#fff}
+  .lrow .row-dur{flex-shrink:0;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .lrow .row-wave{height:44px;border-radius:8px;background:var(--wave-bg);overflow:hidden;cursor:pointer}
+  .lrow .row-wave svg{width:100%;height:100%;display:block;opacity:var(--wave-dim,.55)}
+  .lrow.playing .row-wave svg{opacity:1}
+  .lrow .row-bottom{display:flex;align-items:center;gap:10px;min-width:0}
+  .lrow .info{min-width:0;flex:1}
+  .lrow .sub{font-size:10.5px;color:var(--text);opacity:.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lrow .meta{display:flex;gap:6px;font-size:10px;color:var(--muted);margin-top:2px;flex-wrap:wrap}
   .lrow .meta b{color:var(--text)}
-  .lrow .dl{display:flex;gap:3px}
+  .lrow .row-dl{display:flex;gap:3px;flex-shrink:0;margin-left:auto}
   .lbtn{padding:4px 8px;border-radius:6px;border:1px solid var(--btn-border);background:var(--btn-bg);font-size:9px;cursor:pointer;color:var(--text);text-decoration:none;display:inline-flex;align-items:center}
   .lbtn.primary{background:linear-gradient(135deg,#6255ed,#51c9e7);border-color:transparent;color:#fff}
   .lbtn:hover{border-color:var(--accent)}
@@ -278,9 +284,9 @@
     <div class="toolbar-left">
       <div id="viewSc"></div>
       <div id="resSc"></div>
+      <div id="themeSc" aria-label="主题"></div>
     </div>
     <span class="stats" id="count">—</span>
-    <div id="themeSc" aria-label="主题"></div>
     <button class="icon-btn" id="advBtn" onclick="toggleAdv()" aria-label="高级筛选">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
       <span class="dot" id="advDot">0</span>
@@ -800,7 +806,7 @@ function handleCardClick(e,id){
 }
 function handleRowClick(e,id){
   // 除下载按钮外，点列表行任意区域播放/暂停
-  if(e.target.closest('.dl') || e.target.closest('a[download]')) return;
+  if(e.target.closest('.row-dl') || e.target.closest('.lbtn') || e.target.closest('a[download]')) return;
   play(id);
 }
 
@@ -853,20 +859,23 @@ function render(){
       const isPlaying=currentId===d.id && playing;
       const noAudio=!d.has_audio;
       return `
-      <div class="lrow ${isPlaying?'playing':''} ${noAudio?'no-audio':''}" data-id="${d.id}" tabindex="${noAudio?-1:0}" role="button" aria-current="${isPlaying?'true':'false'}" aria-label="${d.title}${isPlaying?',正在播放':''}" onkeydown="if(event.target===this&&(event.key===' '||event.key==='Enter')){event.preventDefault();play('${d.id}');}" ${noAudio?'style="opacity:.55"':''}>
-        <div class="cover" ${noAudio?'':`onclick="handleCoverClick(event,'${d.id}')"`}>
-          ${wave}
-          <button class="playbtn ${isPlaying?'playing':''}" ${noAudio?'disabled title="音频待上传"':`onclick="event.stopPropagation();play('${d.id}')"`} aria-label="${isPlaying?'暂停 '+d.title:'播放 '+d.title}">${isPlaying?'Ⅱ':'▶'}</button>
-        </div>
-        <div class="info">
+      <div class="lrow ${isPlaying?'playing':''} ${noAudio?'no-audio':''}" data-id="${d.id}" tabindex="${noAudio?-1:0}" role="button" aria-current="${isPlaying?'true':'false'}" aria-label="${d.title}${isPlaying?',正在播放':''}" onkeydown="if(event.target===this&&(event.key===' '||event.key==='Enter')){event.preventDefault();play('${d.id}');}" ${noAudio?'style="opacity:.55"':`onclick="handleRowClick(event,'${d.id}')"`}>
+        <div class="row-top">
           <div class="title">${d.title} ${noAudio?'<span class="status-pending">待上传</span>':''}</div>
-          <div class="sub" title="${esc(d.id)}">${cardLine1(d)} · ${esc(d.instruments)}</div>
-          <div class="meta"><span><b>${d.key}</b></span><span>${d.bpm} BPM</span><span>${fmtDur(d.dur)}</span><span title="能量 ${d.energy}/5">${enDots(d.energy)}</span><span>品质 ${d.quality}</span><span>${d.loopable.includes('可循环')?'可循环':'需修剪'}</span></div>
+          <button class="row-play playbtn ${isPlaying?'playing':''}" ${noAudio?'disabled title="音频待上传"':`onclick="event.stopPropagation();play('${d.id}')"`} aria-label="${isPlaying?'暂停 '+d.title:'播放 '+d.title}">${isPlaying?'Ⅱ':'▶'}</button>
+          <span class="row-dur">${fmtDur(d.dur)}</span>
         </div>
-        <div class="dl">
-          ${noAudio?`<span class="lbtn" style="opacity:.45" title="音频待上传">待上传</span>`:`<a class="lbtn primary" href="${dlUrl(d.id,'audio')}" download>⬇</a>`}
-          ${d.has_abc?`<a class="lbtn" href="${dlUrl(d.id,'abc')}" download>ABC</a>`:`<span class="lbtn" style="opacity:.45">ABC</span>`}
-          ${d.has_midi?`<a class="lbtn" href="${dlUrl(d.id,'midi')}" download>MIDI</a>`:`<span class="lbtn" style="opacity:.45">MIDI</span>`}
+        <div class="row-wave" ${noAudio?'':`tabindex="0" role="button" aria-label="${isPlaying?'暂停':'播放'} ${d.title}" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();play('${d.id}');}" onclick="event.stopPropagation();play('${d.id}')"`}>${wave}</div>
+        <div class="row-bottom">
+          <div class="info">
+            <div class="sub" title="${esc(d.id)}">${cardLine1(d)} · ${esc(d.instruments)}</div>
+            <div class="meta"><span><b>${d.key}</b></span><span>${d.bpm} BPM</span><span title="能量 ${d.energy}/5">${enDots(d.energy)}</span><span>品质 ${d.quality}</span><span>${d.loopable.includes('可循环')?'可循环':'需修剪'}</span></div>
+          </div>
+          <div class="row-dl">
+            ${noAudio?`<span class="lbtn" style="opacity:.45" title="音频待上传">待上传</span>`:`<a class="lbtn primary" href="${dlUrl(d.id,'audio')}" download>⬇</a>`}
+            ${d.has_abc?`<a class="lbtn" href="${dlUrl(d.id,'abc')}" download>ABC</a>`:`<span class="lbtn" style="opacity:.45">ABC</span>`}
+            ${d.has_midi?`<a class="lbtn" href="${dlUrl(d.id,'midi')}" download>MIDI</a>`:`<span class="lbtn" style="opacity:.45">MIDI</span>`}
+          </div>
         </div>
       </div>`;
     }).join('') || '<div class="empty"><div>无匹配结果</div><button onclick="clearAllFilters()">清除筛选</button></div>';
