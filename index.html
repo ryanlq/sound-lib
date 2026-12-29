@@ -211,33 +211,8 @@
   .dl:hover { border-color:var(--accent); }
   .dl:disabled { opacity:.3; cursor:not-allowed; }
 
-  .list{padding:8px 14px 170px;display:flex;flex-direction:column;gap:8px}
-  /* 列表沉浸式：标题行(标题+播放+时长) / 波形全宽居中 / 信息+下载 */
-  .lrow{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;border:1px solid var(--border);transition:all .2s;background:var(--card);position:relative;overflow:hidden;isolation:isolate;cursor:pointer}
-  .lrow:active{transform:scale(.99)}
-  .lrow.playing{border-color:var(--accent);box-shadow:0 0 20px rgba(98,85,237,.25)}
-  .lrow.playing::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(98,85,237,.10),transparent 55%);z-index:0;pointer-events:none}
-  .lrow>*{position:relative;z-index:1}
-  .lrow .row-top{display:flex;align-items:center;gap:8px;min-width:0}
-  .lrow .title{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
-  .lrow .row-play{width:30px;height:30px;flex-shrink:0;border-radius:50%;border:1px solid var(--btn-border);background:var(--btn-bg);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px}
-  .lrow .row-play.playing{background:linear-gradient(135deg,#6255ed,#51c9e7);border-color:transparent;color:#fff}
-  .lrow .row-dur{flex-shrink:0;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .lrow .row-wave{height:44px;border-radius:8px;background:var(--wave-bg);overflow:hidden;cursor:pointer}
-  .lrow .row-wave svg{width:100%;height:100%;display:block;opacity:var(--wave-dim,.55)}
-  .lrow.playing .row-wave svg{opacity:1}
-  .lrow .row-bottom{display:flex;align-items:center;gap:10px;min-width:0}
-  .lrow .info{min-width:0;flex:1}
-  .lrow .sub{font-size:10.5px;color:var(--text);opacity:.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .lrow .meta{display:flex;gap:6px;font-size:10px;color:var(--muted);margin-top:2px;flex-wrap:wrap}
-  .lrow .meta b{color:var(--text)}
-  .lrow .row-dl{display:flex;gap:3px;flex-shrink:0;margin-left:auto}
-  .lbtn{padding:4px 8px;border-radius:6px;border:1px solid var(--btn-border);background:var(--btn-bg);font-size:9px;cursor:pointer;color:var(--text);text-decoration:none;display:inline-flex;align-items:center}
-  .lbtn.primary{background:linear-gradient(135deg,#6255ed,#51c9e7);border-color:transparent;color:#fff}
-  .lbtn:hover{border-color:var(--accent)}
-  .lbtn:disabled{opacity:.3;cursor:not-allowed}
 
-  .audio-card:focus-visible,.lrow:focus-visible,.card-wave:focus-visible,.player-wave:focus-visible,.playbtn:focus-visible,.pbtn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .audio-card:focus-visible,.card-wave:focus-visible,.player-wave:focus-visible,.playbtn:focus-visible,.pbtn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
   .empty{grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:12px}
   .empty button{padding:8px 18px;border-radius:999px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:13px;cursor:pointer}
 
@@ -282,7 +257,6 @@
       <input id="q" placeholder="搜主题/调性/乐器/编号">
     </div>
     <div class="toolbar-left">
-      <div id="viewSc"></div>
       <div id="resSc"></div>
       <div id="themeSc" aria-label="主题"></div>
     </div>
@@ -504,7 +478,7 @@ function waveSvgStr(pts,color,height){
   return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><path d="'+top+' L'+w+','+mid+' '+bot.replace('M','L')+' Z" fill="'+color+'" fill-opacity="0.6"/></svg>';
 }
 
-const state={q:'',view:'grid',res:'all',adv:{energy:new Set(),quality:new Set(),loop:new Set(),key:'',scene:'',batch:''}};
+const state={q:'',res:'all',adv:{energy:new Set(),quality:new Set(),loop:new Set(),key:'',scene:'',batch:''}};
 let currentId=null;
 let audioEl=null;
 let playing=false;
@@ -563,7 +537,6 @@ applyTheme(themeMode);
 systemMq.addEventListener?.('change',()=>{ if(themeMode==='system') applyTheme('system'); });
 const themeSc=makeSegmentedControl(document.getElementById('themeSc'),{items:[{value:'light',label:'浅色'},{value:'dark',label:'深色'},{value:'system',label:'系统'}],defaultValue:themeMode,onChange:v=>{ themeMode=v||'system'; try{localStorage.setItem(THEME_KEY,themeMode);}catch(e){} applyTheme(themeMode); }});
 
-const viewSc=makeSegmentedControl(document.getElementById('viewSc'),{items:[{value:'grid',label:'网格'},{value:'list',label:'列表'}],defaultValue:'grid',onChange:v=>{state.view=v;render();}});
 const resSc=makeSegmentedControl(document.getElementById('resSc'),{items:[{value:'all',label:'全部'},{value:'abc',label:'ABC'},{value:'midi',label:'MIDI'},{value:'loop',label:'可循环'},{value:'high',label:'高能'}],defaultValue:'all',onChange:v=>{state.res=v;render();}});
 
 function makeAdvOpts(id,values,filterKey){const c=document.getElementById(id);c.innerHTML='';values.forEach(v=>{const el=document.createElement('div');el.className='aopt';el.textContent=v;el.onclick=()=>{if(state.adv[filterKey].has(v))state.adv[filterKey].delete(v);else state.adv[filterKey].add(v);el.classList.toggle('active');render();};c.appendChild(el);});}
@@ -671,9 +644,8 @@ function updatePlayingState(){
       wave.setAttribute('aria-label', ((isCur && active) ? '暂停 ' : '播放 ') + (track ? track.title : ''));
     }
   });
-  document.querySelectorAll('.lrow').forEach(r=>r.classList.toggle('playing', r.dataset.id===currentId && active));
   document.querySelectorAll('.playbtn').forEach(btn=>{
-    const card=btn.closest('.audio-card')||btn.closest('.lrow');
+    const card=btn.closest('.audio-card');
     const isCur=!!(card && card.dataset.id===currentId);
     btn.textContent = (isCur && active) ? 'Ⅱ' : '▶';
     btn.classList.toggle('playing', isCur && active);
@@ -684,11 +656,11 @@ function updatePlayingState(){
   pBtn.textContent = active ? '⏸' : '▶';
   pBtn.setAttribute('aria-label', active ? '暂停' : '播放');
   document.getElementById('pCover').classList.toggle('playing', active);
-  document.querySelectorAll('.audio-card, .lrow').forEach(c=>{
+  document.querySelectorAll('.audio-card').forEach(c=>{
     const isCur=c.dataset.id===currentId;
     c.setAttribute('aria-current', (isCur && active) ? 'true' : 'false');
     if(isCur){
-      const title=c.querySelector('.audio-title, .title');
+      const title=c.querySelector('.audio-title');
       if(title) title.setAttribute('aria-label', title.textContent.trim() + (active ? '，正在播放' : '，已暂停'));
     }
   });
@@ -804,11 +776,6 @@ function handleCardClick(e,id){
   if(e.target.closest('.card-dl') || e.target.closest('.dl') || e.target.closest('a[download]')) return;
   play(id);
 }
-function handleRowClick(e,id){
-  // 除下载按钮外，点列表行任意区域播放/暂停
-  if(e.target.closest('.row-dl') || e.target.closest('.lbtn') || e.target.closest('a[download]')) return;
-  play(id);
-}
 
 function esc(t){return String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function cardLine1(d){const parts=[d.genre];if(d.scene&&d.scene!==d.genre)parts.push(d.scene);if(d.mood&&d.mood!=='见prompt')parts.push(d.mood);return esc(parts.filter(Boolean).join(' · '));}
@@ -818,8 +785,7 @@ function render(){
   document.getElementById('count').textContent=list.length+' 条';
   updateFilterHint();
   const host=document.getElementById('gridOrList');
-  if(state.view==='grid'){
-    host.className='grid';
+  host.className='grid';
     host.innerHTML=list.map(d=>{
       const pts=genWave(d.seed,50,d.id);
       const wave=waveSvgStr(pts, energyColor(d.energy), 40);
@@ -851,35 +817,6 @@ function render(){
         </div>
       </div>`;
     }).join('') || '<div class="empty"><div>无匹配结果</div><button onclick="clearAllFilters()">清除筛选</button></div>';
-  } else {
-    host.className='list';
-    host.innerHTML=list.map(d=>{
-      const pts=genWave(d.seed,40,d.id);
-      const wave=waveSvgStr(pts, energyColor(d.energy), 56);
-      const isPlaying=currentId===d.id && playing;
-      const noAudio=!d.has_audio;
-      return `
-      <div class="lrow ${isPlaying?'playing':''} ${noAudio?'no-audio':''}" data-id="${d.id}" tabindex="${noAudio?-1:0}" role="button" aria-current="${isPlaying?'true':'false'}" aria-label="${d.title}${isPlaying?',正在播放':''}" onkeydown="if(event.target===this&&(event.key===' '||event.key==='Enter')){event.preventDefault();play('${d.id}');}" ${noAudio?'style="opacity:.55"':`onclick="handleRowClick(event,'${d.id}')"`}>
-        <div class="row-top">
-          <div class="title">${d.title} ${noAudio?'<span class="status-pending">待上传</span>':''}</div>
-          <button class="row-play playbtn ${isPlaying?'playing':''}" ${noAudio?'disabled title="音频待上传"':`onclick="event.stopPropagation();play('${d.id}')"`} aria-label="${isPlaying?'暂停 '+d.title:'播放 '+d.title}">${isPlaying?'Ⅱ':'▶'}</button>
-          <span class="row-dur">${fmtDur(d.dur)}</span>
-        </div>
-        <div class="row-wave" ${noAudio?'':`tabindex="0" role="button" aria-label="${isPlaying?'暂停':'播放'} ${d.title}" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();play('${d.id}');}" onclick="event.stopPropagation();play('${d.id}')"`}>${wave}</div>
-        <div class="row-bottom">
-          <div class="info">
-            <div class="sub" title="${esc(d.id)}">${cardLine1(d)} · ${esc(d.instruments)}</div>
-            <div class="meta"><span><b>${d.key}</b></span><span>${d.bpm} BPM</span><span title="能量 ${d.energy}/5">${enDots(d.energy)}</span><span>品质 ${d.quality}</span><span>${d.loopable.includes('可循环')?'可循环':'需修剪'}</span></div>
-          </div>
-          <div class="row-dl">
-            ${noAudio?`<span class="lbtn" style="opacity:.45" title="音频待上传">待上传</span>`:`<a class="lbtn primary" href="${dlUrl(d.id,'audio')}" download>⬇</a>`}
-            ${d.has_abc?`<a class="lbtn" href="${dlUrl(d.id,'abc')}" download>ABC</a>`:`<span class="lbtn" style="opacity:.45">ABC</span>`}
-            ${d.has_midi?`<a class="lbtn" href="${dlUrl(d.id,'midi')}" download>MIDI</a>`:`<span class="lbtn" style="opacity:.45">MIDI</span>`}
-          </div>
-        </div>
-      </div>`;
-    }).join('') || '<div class="empty"><div>无匹配结果</div><button onclick="clearAllFilters()">清除筛选</button></div>';
-  }
 }
 
 window.addEventListener('resize',()=>{});
