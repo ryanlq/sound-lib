@@ -1,0 +1,12 @@
+{
+  "name": "sound-lib",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "python3 server.py"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
