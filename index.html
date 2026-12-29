@@ -814,6 +814,8 @@ function handleCardClick(e,id){
 
 function esc(t){return String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function cardLine1(d){const parts=[d.genre];if(d.scene&&d.scene!==d.genre)parts.push(d.scene);if(d.mood&&d.mood!=='见prompt')parts.push(d.mood);return esc(parts.filter(Boolean).join(' · '));}
+function shortInstruments(t){const p=String(t||'').split(/[、,，]/).map(x=>x.trim()).filter(Boolean);return esc(p.length>2?p.slice(0,2).join('、')+' 等':p.join('、'));}
+function shortKey(k){return esc(String(k||'').replace(/ major pentatonic$/,' 五声').replace(/ minor pentatonic$/,'m 五声').replace(/ major$/,'').replace(/ minor$/,'m'));}
 function enDots(e){return '●'.repeat(e)+'○'.repeat(Math.max(0,5-e));}
 const SORTS={'quality':(a,b)=>a.quality.localeCompare(b.quality),'energy-desc':(a,b)=>b.energy-a.energy,'energy-asc':(a,b)=>a.energy-b.energy,'bpm-desc':(a,b)=>b.bpm-a.bpm,'bpm-asc':(a,b)=>a.bpm-b.bpm,'dur-desc':(a,b)=>b.dur-a.dur,'dur-asc':(a,b)=>a.dur-b.dur};
 function render(keepShown){
@@ -844,15 +846,15 @@ function render(keepShown){
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0">
             <div style="min-width:0">
               <div class="audio-subtitle" title="${esc(d.id)}">${cardLine1(d)}</div>
-              <div class="audio-meta">${esc(d.instruments)} · ${d.key} · ${d.bpm} BPM · <span class="en-dots" title="能量 ${d.energy}/5">${enDots(d.energy)}</span> · 品质 ${d.quality}</div>
+              <div class="audio-meta" title="${esc(d.instruments)}">${shortInstruments(d.instruments)} · ${shortKey(d.key)} · ${d.bpm} BPM · <span class="en-dots" title="能量 ${d.energy}/5">${enDots(d.energy)}</span> · <span title="品质 ${d.quality}">${d.quality}</span></div>
             </div>
             <div class="badges" style="flex-shrink:0">${d.has_abc?'<span class="badge abc">ABC</span>':''}${d.has_midi?'<span class="badge midi">MIDI</span>':''}</div>
           </div>
           <div class="card-wave" ${noAudio?'':`tabindex="0" role="button" aria-label="${isPlaying?'暂停':'播放'} ${d.title}" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();play('${d.id}');}" onclick="event.stopPropagation();play('${d.id}')"`}>${wave}</div>
           <div class="card-dl">
             ${noAudio?`<span class="dl" style="opacity:.45" title="音频待上传">⬇待上传</span>`:`<a class="dl primary" href="${downloadUrl(d.id,'audio')}" download>⬇音频</a>`}
-            ${d.has_abc?`<a class="dl" href="${downloadUrl(d.id,'abc')}" download>ABC</a>`:`<span class="dl" style="opacity:.45">ABC</span>`}
-            ${d.has_midi?`<a class="dl" href="${downloadUrl(d.id,'midi')}" download>MIDI</a>`:`<span class="dl" style="opacity:.45">MIDI</span>`}
+            ${d.has_abc?`<a class="dl" href="${downloadUrl(d.id,'abc')}" download>ABC</a>`:''}
+            ${d.has_midi?`<a class="dl" href="${downloadUrl(d.id,'midi')}" download>MIDI</a>`:''}
           </div>
         </div>
       </div>`;
