@@ -12,15 +12,21 @@ python3 server.py
 
 `server.py` 只做静态文件服务，并给 `.opus` 设置 `audio/ogg` MIME（支持 Range 拖动定位）。仅供本地调试，不要直接对公网暴露。
 
-## 部署：前端 Cloudflare Pages + 音频本机 Tunnel（初期）
+## 部署：前端 Workers 静态站 + 音频本机 Tunnel（初期）
 
 ```text
-访客 → Cloudflare Pages（index.html）
+访客 → Cloudflare Worker sound-lib（只发布 dist/index.html，自动构建）
             ↓ 音频/ABC/MIDI
      audio 域名 → Cloudflare Tunnel → 本机 media_server.py（全局 5Mbps 限速，只读）
 ```
 
-1. 前端部署到 Pages 后，把 `index.html` 里 `MEDIA_BASE` 从留空改为音频域名（如 `https://audio.example.com`）；留空时测试可用 `?media=https://audio.example.com` 临时覆盖，已有 `audio/*.opus` 等相对路径一处生效。
+自动构建（已用 `cf builds workers edit` 配置，查日志用 `cf builds list/logs`）：
+
+- 构建命令：`npm ci && npm run build`（`scripts/build.mjs` 用 esbuild 压缩混淆 `index.html` → `dist/`）
+- 部署命令：`npx wrangler deploy`（`wrangler.jsonc` 的 `assets.directory=./dist`，只上传产物，源码不公开）
+- 预览分支同理（部署命令 `npx wrangler preview`）
+
+1. 音频域名就绪后，把 `index.html` 里 `MEDIA_BASE` 从留空改为音频域名（如 `https://audio.example.com`）；留空时测试可用 `?media=https://audio.example.com` 临时覆盖，播放与下载共用这一处。
 2. 本机起限速媒体服务（只读，仅监听回环）：
 
    ```bash
@@ -44,7 +50,10 @@ python3 server.py
 ## 目录结构
 
 ```
-index.html          # 单页应用（流光卡片 + 真实波形 + 底部单行播放条）
+index.html          # 单页应用源码（流光卡片 + 真实波形 + 底部单行播放条）
+scripts/build.mjs   # 构建：压缩混淆 -> dist/index.html
+wrangler.jsonc      # 只发布 dist 的静态站配置
+package.json        # 构建脚本入口（npm run build）
 server.py           # 本地调试静态服务（8766，仅本机，不要对公网）
 media_server.py     # 只读限速媒体服务（8767，全局 5Mbps，给 Tunnel 转发）
 deploy/
@@ -55,4 +64,5 @@ data/
 tools/
   extract_peaks.py  # 波形峰值提取
 audio/ abc/ midi/   # 本地文件，.gitignore 排除
+dist/               # 构建产物（自动生成，不进 git、不直接维护）
 ```
