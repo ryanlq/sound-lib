@@ -572,7 +572,8 @@ document.getElementById('advScene').addEventListener('change',e=>{state.adv.scen
 document.getElementById('advBatch').addEventListener('change',e=>{state.adv.batch=e.target.value;render();});
 
 function resFn(d){if(state.res==='all')return true;if(state.res==='abc')return d.has_abc;if(state.res==='midi')return d.has_midi;if(state.res==='loop')return d.loopable.includes('可循环');if(state.res==='high')return d.energy>=4;return true;}
-function advMatch(d){if(state.adv.energy.size&&!state.adv.energy.has(d.energy))return false;if(state.adv.quality.size&&!state.adv.quality.has(d.quality))return false;if(state.adv.loop.size&&!state.adv.loop.some(l=>d.loopable.includes(l)))return false;if(state.adv.key&&d.key!==state.adv.key)return false;if(state.adv.scene&&d.scene!==state.adv.scene)return false;if(state.adv.batch&&d.batch!==state.adv.batch)return false;return true;}
+function setHasLoop(d){ for(const l of state.adv.loop){ if(d.loopable.includes(l)) return true; } return false; }
+function advMatch(d){if(state.adv.energy.size&&!state.adv.energy.has(d.energy))return false;if(state.adv.quality.size&&!state.adv.quality.has(d.quality))return false;if(state.adv.loop.size&&!setHasLoop(d))return false;if(state.adv.key&&d.key!==state.adv.key)return false;if(state.adv.scene&&d.scene!==state.adv.scene)return false;if(state.adv.batch&&d.batch!==state.adv.batch)return false;return true;}
 function match(d){if(!resFn(d))return false;if(!advMatch(d))return false;if(state.q){const hay=(d.id+' '+d.title+' '+d.key+' '+d.instruments+' '+d.mood+' '+d.scene).toLowerCase();if(!hay.includes(state.q))return false;}return true;}
 
 // 媒体基地址：默认走本机 Tunnel 音频域名；本地调试可用 ?media=http://127.0.0.1:8766 覆盖
