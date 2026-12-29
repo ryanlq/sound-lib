@@ -114,30 +114,18 @@
     border: 1px solid rgba(255,255,255,.06);
   }
   .audio-card:active{transform:scale(.97)}
-  .light-border {
-    position: absolute;
-    z-index: -1;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 50%;
-    background: linear-gradient(90deg,
-      transparent 0%,
-      rgba(98,85,237,.0) 18%,
-      #6255ed 42%,
-      #51c9e7 55%,
-      #bc78ef 68%,
-      transparent 88%);
-    animation: border-sweep 2.8s ease-in-out infinite;
-    opacity: 0;
-    transition: opacity 1s;
-  }
-  .audio-card.playing .light-border { opacity: 1; }
-  /* 光带从左到右扫过边缘，55% 后停留在右侧外等待下一轮 */
-  @keyframes border-sweep {
-    0% { transform: translateX(-100%); }
-    55%, 100% { transform: translateX(300%); }
-  }
+  .audio-card{transition:transform .2s,box-shadow .35s}
+  .audio-card.playing{box-shadow:inset 3px 0 0 var(--accent),0 4px 18px rgba(98,85,237,.18)}
+  .audio-card.playing::before{background:linear-gradient(120deg,rgba(98,85,237,.12),rgba(81,201,231,.09) 60%,var(--card-inner))}
+  .eq{display:none;align-items:flex-end;gap:2.5px;height:16px;flex-shrink:0}
+  .audio-card.playing .eq{display:flex}
+  .eq i{width:3px;background:var(--accent);border-radius:2px;transform-origin:bottom;animation:eqBounce .8s ease-in-out infinite}
+  @keyframes eqBounce{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1.18)}}
+  .card-wave{display:flex;align-items:center;gap:1.5px;padding:0 4px}
+  .card-wave i{flex:1;border-radius:2px;opacity:.55;transform-origin:center;transition:opacity .25s}
+  .card-wave i.on{opacity:1}
+  .audio-card.playing .card-wave i{opacity:.3;animation:eqBounce .9s ease-in-out infinite}
+  .audio-card.playing .card-wave i.on{opacity:1}
   .audio-card::before {
     content: "";
     position: absolute;
@@ -146,26 +134,6 @@
     border-radius: 15px;
     background: var(--card-inner);
   }
-  .light-inner {
-    position: absolute;
-    z-index: -1;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 60%;
-    background: linear-gradient(90deg,
-      transparent 0%,
-      rgba(105,79,235,.28) 35%,
-      rgba(81,201,231,.20) 58%,
-      transparent 88%);
-    filter: blur(18px);
-    opacity: .5;
-    animation: inner-sweep 2.8s ease-in-out infinite;
-    transition: opacity 1s;
-  }
-  .audio-card.playing .light-inner { opacity: .85; }
-  .audio-card:not(.playing) .light-border { animation-play-state: paused; opacity: .08; }
-  .audio-card:not(.playing) .light-inner { animation-play-state: paused; opacity: .14; }
   /* 同步横向扫过：光晕始终跟在边框光带后侧 */
   @keyframes inner-sweep {
     0% { transform: translateX(-60%); }
@@ -254,7 +222,7 @@
     .player-dl{order:3}
     .player-ctrl{order:4}
   }
-  @media (prefers-reduced-motion: reduce){.light-border,.light-inner{animation:none}}
+  @media (prefers-reduced-motion: reduce){.audio-card.playing .card-wave i,.eq i{animation:none}}
 </style>
 </head>
 <body>
@@ -491,6 +459,7 @@ function fmtDur(s){const t=Math.round(s);const m=Math.floor(t/60);const sec=t%60
 function fmtTime(s){if(!isFinite(s))return'0:00';const m=Math.floor(s/60);const sec=Math.floor(s%60);return m+':'+String(sec).padStart(2,'0');}
 function energyColor(e){ const light=document.documentElement.dataset.theme==='light'; if(light) return e>=4?'#d81b4a':e>=3?'#b8860b':'#0891b2'; return e>=4?'#ff4d6d':e>=3?'#ffd60a':'#00e5ff'; }
 function genWave(seed,n=60,id){ if(id && window.PEAKS && PEAKS[id]){ const p=PEAKS[id]; if(p.length===n) return p.slice(); const out=[]; for(let i=0;i<n;i++){ out.push(p[Math.floor(i/n*p.length)]||0); } return out; } let x=seed||1;const out=[];for(let i=0;i<n;i++){x=(x*9301+49297)%233280;const r=x/233280;const env=0.4+0.6*Math.sin((i/n)*Math.PI);out.push((r*2-1)*env);}return out;}
+function waveBarsStr(pts,color){return pts.map((v,i)=>`<i style="height:${Math.max(12,Math.round(Math.abs(v)*100))}%;background:${color};animation-delay:${(i%7)*0.09}s"></i>`).join('');}
 function waveSvgStr(pts,color,height){
   const _light=document.documentElement.dataset.theme==='light';
   const w=200,h=height,mid=h/2,step=w/(pts.length-1);
@@ -664,6 +633,9 @@ function onTimeUpdate(){
   const dur=effectiveDuration();
   if(!isFinite(dur)||dur<=0) return;
   document.getElementById('pTime').textContent=fmtTime(cur)+' / '+fmtTime(dur);
+  const card=document.querySelector('.audio-card.playing .card-wave');
+  if(card){const bars=card.children;const n=Math.floor(cur/dur*bars.length);
+    if(card._lit!==n){card._lit=n;for(let i=0;i<bars.length;i++)bars[i].classList.toggle('on',i<n);}}
 }
 function onEnded(){ updatePlayingState(); }
 function updatePlayingState(){
@@ -830,16 +802,15 @@ function render(keepShown){
   host.className='grid';
     host.innerHTML=list.map(d=>{
       const pts=genWave(d.seed,50,d.id);
-      const wave=waveSvgStr(pts, energyColor(d.energy), 40);
+      const wave=waveBarsStr(pts, energyColor(d.energy));
       const isPlaying=currentId===d.id && playing;
       const noAudio=!d.has_audio;
       return `
       <div class="audio-card ${isPlaying?'playing':''} ${noAudio?'no-audio':''}" data-id="${d.id}" tabindex="${noAudio?-1:0}" role="button" aria-current="${isPlaying?'true':'false'}" aria-label="${d.title}${isPlaying?',正在播放':''}" onkeydown="if(event.target===this&&(event.key===' '||event.key==='Enter')){event.preventDefault();play('${d.id}');}" ${noAudio?'':`onclick="handleCardClick(event,'${d.id}')" `}>
-        <div class="light-border"></div>
-        <div class="light-inner"></div>
         <div class="audio-content" ${noAudio?'style="opacity:.55"':''}>
           <div class="audio-title-row">
             <div class="audio-title">${d.title}${noAudio?' <span class="status-pending">待上传</span>':''}</div>
+            <span class="eq" aria-hidden="true"><i style="height:60%"></i><i style="height:100%;animation-delay:.13s"></i><i style="height:45%;animation-delay:.26s"></i><i style="height:85%;animation-delay:.39s"></i></span>
             <span class="audio-top-dur">${fmtDur(d.dur)}</span>
             <button class="audio-top-play playbtn ${isPlaying?'playing':''}" ${noAudio?'disabled title="音频待上传"':`onclick="event.stopPropagation();play('${d.id}')"`} aria-label="${isPlaying?'暂停 '+d.title:'播放 '+d.title}">${isPlaying?'Ⅱ':'▶'}</button>
           </div>
