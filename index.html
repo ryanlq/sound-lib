@@ -188,7 +188,12 @@
   .audio-duration { margin-left: auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
   /* wave inside card */
   .card-wave { height: 30px; margin: 2px 0; border-radius: 6px; overflow: hidden; background: var(--wave-bg); cursor:pointer; position:relative; flex-shrink:0; }
-  .audio-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+  .audio-title-row{display:flex;align-items:center;gap:8px;min-width:0}
+  .audio-title-row .audio-title{flex:1;min-width:0}
+  .audio-top-dur{flex-shrink:0;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .audio-top-play{width:32px;height:32px;flex-shrink:0;border-radius:50%;border:1px solid var(--btn-border);background:var(--btn-bg);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px}
+  .audio-top-play.playing{background:linear-gradient(135deg,#6255ed,#51c9e7);border-color:transparent;color:#fff}
+  .audio-top-play:disabled{opacity:.35;cursor:not-allowed}
   .audio-title-row .badges{flex-shrink:0;padding-top:2px}
   .status-pending{color:#8b93ad;font-size:10px;letter-spacing:1px;font-weight:400}
   .dl-icon{flex:0 0 auto;width:auto;padding:5px 8px}
@@ -780,12 +785,22 @@ document.getElementById('pWave').addEventListener('keydown',e=>{
   else if(k===' '){ e.preventDefault(); const b=document.getElementById('pPlay'); if(b) b.click(); }
 });
 function handleCoverClick(e,id){
-  // 卡片波形不做拖动定位，定位只在底部播放条；点波形即播放/暂停
-  if(e.target.closest('.playbtn') || e.target.closest('.card-wave')) return;
+  // 列表封面点击即播放/暂停（定位只在底部播放条）
+  if(e.target.closest('.playbtn')) return;
   play(id);
 }
 function handleWaveClick(e,id){
   e.stopPropagation();
+  play(id);
+}
+function handleCardClick(e,id){
+  // 除下载按钮外，点卡片任意区域播放/暂停
+  if(e.target.closest('.card-dl') || e.target.closest('.dl') || e.target.closest('a[download]')) return;
+  play(id);
+}
+function handleRowClick(e,id){
+  // 除下载按钮外，点列表行任意区域播放/暂停
+  if(e.target.closest('.dl') || e.target.closest('a[download]')) return;
   play(id);
 }
 
@@ -805,23 +820,23 @@ function render(){
       const isPlaying=currentId===d.id && playing;
       const noAudio=!d.has_audio;
       return `
-      <div class="audio-card ${isPlaying?'playing':''} ${noAudio?'no-audio':''}" data-id="${d.id}" tabindex="${noAudio?-1:0}" role="button" aria-current="${isPlaying?'true':'false'}" aria-label="${d.title}${isPlaying?',正在播放':''}" onkeydown="if(event.target===this&&(event.key===' '||event.key==='Enter')){event.preventDefault();play('${d.id}');}">
+      <div class="audio-card ${isPlaying?'playing':''} ${noAudio?'no-audio':''}" data-id="${d.id}" tabindex="${noAudio?-1:0}" role="button" aria-current="${isPlaying?'true':'false'}" aria-label="${d.title}${isPlaying?',正在播放':''}" onkeydown="if(event.target===this&&(event.key===' '||event.key==='Enter')){event.preventDefault();play('${d.id}');}" ${noAudio?'':`onclick="handleCardClick(event,'${d.id}')" `}>
         <div class="light-border"></div>
         <div class="light-inner"></div>
         <div class="audio-content" ${noAudio?'style="opacity:.55"':''}>
           <div class="audio-title-row">
+            <div class="audio-title">${d.title}${noAudio?' <span class="status-pending">待上传</span>':''}</div>
+            <span class="audio-top-dur">${fmtDur(d.dur)}</span>
+            <button class="audio-top-play playbtn ${isPlaying?'playing':''}" ${noAudio?'disabled title="音频待上传"':`onclick="event.stopPropagation();play('${d.id}')"`} aria-label="${isPlaying?'暂停 '+d.title:'播放 '+d.title}">${isPlaying?'Ⅱ':'▶'}</button>
+          </div>
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0">
             <div style="min-width:0">
-              <div class="audio-title">${d.title}${noAudio?' <span class="status-pending">待上传</span>':''}</div>
               <div class="audio-subtitle" title="${esc(d.id)}">${cardLine1(d)}</div>
               <div class="audio-meta">${esc(d.instruments)} · ${d.key} · ${d.bpm} BPM · <span class="en-dots" title="能量 ${d.energy}/5">${enDots(d.energy)}</span> · 品质 ${d.quality}</div>
             </div>
-            <div class="badges">${d.has_abc?'<span class="badge abc">ABC</span>':''}${d.has_midi?'<span class="badge midi">MIDI</span>':''}</div>
+            <div class="badges" style="flex-shrink:0">${d.has_abc?'<span class="badge abc">ABC</span>':''}${d.has_midi?'<span class="badge midi">MIDI</span>':''}</div>
           </div>
           <div class="card-wave" ${noAudio?'':`tabindex="0" role="button" aria-label="${isPlaying?'暂停':'播放'} ${d.title}" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();play('${d.id}');}" onclick="event.stopPropagation();play('${d.id}')"`}>${wave}</div>
-          <div class="audio-controls">
-            <button class="playbtn ${isPlaying?'playing':''}" ${noAudio?'disabled title="音频待上传"':`onclick="event.stopPropagation();play('${d.id}')"`} aria-label="${isPlaying?'暂停 '+d.title:'播放 '+d.title}">${isPlaying?'Ⅱ':'▶'}</button>
-            <span class="audio-duration">${fmtDur(d.dur)}</span>
-          </div>
           <div class="card-dl">
             ${noAudio?`<span class="dl" style="opacity:.45" title="音频待上传">⬇待上传</span>`:`<a class="dl primary" href="${dlUrl(d.id,'audio')}" download>⬇音频</a>`}
             ${d.has_abc?`<a class="dl" href="${dlUrl(d.id,'abc')}" download>ABC</a>`:`<span class="dl" style="opacity:.45">ABC</span>`}
