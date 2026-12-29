@@ -26,15 +26,15 @@ python3 server.py
 - 部署命令：`npx wrangler deploy`（`wrangler.jsonc` 的 `assets.directory=./dist`，只上传产物，源码不公开）
 - 预览分支同理（部署命令 `npx wrangler preview`）
 
-1. 音频域名就绪后，把 `index.html` 里 `MEDIA_BASE` 从留空改为音频域名（如 `https://audio.example.com`）；留空时测试可用 `?media=https://audio.example.com` 临时覆盖，播放与下载共用这一处。
-2. 本机起限速媒体服务（只读，仅监听回环）：
+已对接（2026-12-29）：
 
-   ```bash
-   python3 media_server.py --rate-mbps 5   # 全局共享 5Mbps，不是每连接
-   ```
+- 前端 `https://sound.getdone.cc`，`MEDIA_BASE` 默认 `https://audio.getdone.cc`；本地调试可用 `?media=http://127.0.0.1:8766` 覆盖，播放与下载共用 `dlUrl()` 一处。
+- Tunnel `soundlib-audio`（ remotely-managed，`1b0ecb26-aa9b-473d-bbc1-f41c300aef31`）：ingress `audio.getdone.cc → http://127.0.0.1:8767`，DNS `audio.getdone.cc` CNAME 到该隧道（proxied）。
+- 本机常驻（用户级 systemd）：`soundlib-media.service`（`media_server.py --rate-mbps 5`，全局共享 5Mbps）+ `soundlib-tunnel.service`（`cf tunnels run <id>`），均 `enable` 自启、崩溃自动重启。
 
-   它只放行 `audio/abc/midi` 三个目录对应扩展名，禁目录列表与路径穿越，支持 Range，并返回长缓存头（365 天 immutable）。
-3. 按 `deploy/cloudflared.example.yml` 配 Tunnel ingress 指向 `127.0.0.1:8767`。
+手动起停：`systemctl --user start|stop|restart soundlib-media soundlib-tunnel`，查日志 `journalctl --user -u soundlib-media -f`。`deploy/cloudflared.example.yml` 为模板，线上以 remotely-managed 配置为准。
+
+`media_server.py` 只放行 `audio/abc/midi` 三个目录对应扩展名，禁目录列表与路径穿越，支持 Range，并返回长缓存头（365 天 immutable）。
 
 注意：本机一关机音频即不可用；上行被锁在 5Mbps、命中边缘缓存后不走本机。真有流量再迁 R2，只需改 `MEDIA_BASE`。
 
