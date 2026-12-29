@@ -562,6 +562,7 @@ const MEDIA_BASE=(new URLSearchParams(location.search).get('media')||'https://au
 const MEDIA_PATHS={audio:'audio',abc:'abc',midi:'midi'};
 const MEDIA_EXT={audio:'.opus',abc:'.abc',midi:'.mid'};
 function dlUrl(id,type){const p=MEDIA_PATHS[type];if(!p)return '#';return (MEDIA_BASE?MEDIA_BASE+'/':'')+p+'/'+id+MEDIA_EXT[type];}
+function downloadUrl(id,type){return dlUrl(id,type)+'?download=1';}
 
 function effectiveDuration(){
   if(audioEl && isFinite(audioEl.duration) && audioEl.duration>0) return audioEl.duration;
@@ -613,9 +614,9 @@ function play(id){
   document.getElementById('pSub').textContent=d.key+' · '+d.bpm+' BPM · '+fmtDur(d.dur);
   p.classList.add('show');
   document.getElementById('pDl').innerHTML=
-    '<a href="'+dlUrl(id,'audio')+'" download aria-label="下载音频 '+d.title+'" title="下载音频">⬇</a>'+
-    (d.has_abc?'<a href="'+dlUrl(id,'abc')+'" download aria-label="下载 ABC '+d.title+'" title="下载 ABC">A</a>':'')+
-    (d.has_midi?'<a href="'+dlUrl(id,'midi')+'" download aria-label="下载 MIDI '+d.title+'" title="下载 MIDI">M</a>':'');
+    '<a href="'+downloadUrl(id,'audio')+'" download aria-label="下载音频 '+d.title+'" title="下载音频">⬇</a>'+
+    (d.has_abc?'<a href="'+downloadUrl(id,'abc')+'" download aria-label="下载 ABC '+d.title+'" title="下载 ABC">A</a>':'')+
+    (d.has_midi?'<a href="'+downloadUrl(id,'midi')+'" download aria-label="下载 MIDI '+d.title+'" title="下载 MIDI">M</a>':'');
   document.getElementById('pTime').textContent='0:00 / '+fmtDur(d.dur);
   el.src=dlUrl(id,'audio');
   el.play().catch(onPlayError);
@@ -810,9 +811,9 @@ function render(){
           </div>
           <div class="card-wave" ${noAudio?'':`tabindex="0" role="button" aria-label="${isPlaying?'暂停':'播放'} ${d.title}" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();play('${d.id}');}" onclick="event.stopPropagation();play('${d.id}')"`}>${wave}</div>
           <div class="card-dl">
-            ${noAudio?`<span class="dl" style="opacity:.45" title="音频待上传">⬇待上传</span>`:`<a class="dl primary" href="${dlUrl(d.id,'audio')}" download>⬇音频</a>`}
-            ${d.has_abc?`<a class="dl" href="${dlUrl(d.id,'abc')}" download>ABC</a>`:`<span class="dl" style="opacity:.45">ABC</span>`}
-            ${d.has_midi?`<a class="dl" href="${dlUrl(d.id,'midi')}" download>MIDI</a>`:`<span class="dl" style="opacity:.45">MIDI</span>`}
+            ${noAudio?`<span class="dl" style="opacity:.45" title="音频待上传">⬇待上传</span>`:`<a class="dl primary" href="${downloadUrl(d.id,'audio')}" download>⬇音频</a>`}
+            ${d.has_abc?`<a class="dl" href="${downloadUrl(d.id,'abc')}" download>ABC</a>`:`<span class="dl" style="opacity:.45">ABC</span>`}
+            ${d.has_midi?`<a class="dl" href="${downloadUrl(d.id,'midi')}" download>MIDI</a>`:`<span class="dl" style="opacity:.45">MIDI</span>`}
           </div>
         </div>
       </div>`;

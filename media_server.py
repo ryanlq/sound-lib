@@ -144,6 +144,10 @@ class MediaHandler(BaseHTTPRequestHandler):
         if full is None:
             self._deny(404)
             return
+        # ?download=1 时强制附件下载（跨域时浏览器忽略 download 属性，必须靠此头）
+        from urllib.parse import parse_qs
+        _dl = parse_qs(urlparse(self.path).query).get('download', [''])[0]
+        want_download = _dl in ('1', 'true')
 
         size = os.path.getsize(full)
         range_header = self.headers.get('Range')
@@ -179,6 +183,9 @@ class MediaHandler(BaseHTTPRequestHandler):
         # 文件内容不变，给边缘/CDN 长缓存（365 天，与文件名绑定）
         self.send_header('Cache-Control', 'public, max-age=31536000, immutable')
         self.send_header('Access-Control-Allow-Origin', '*')
+        if want_download:
+            fname = os.path.basename(full)
+            self.send_header('Content-Disposition', f'attachment; filename="{fname}"')
         self.end_headers()
 
         if head_only:
